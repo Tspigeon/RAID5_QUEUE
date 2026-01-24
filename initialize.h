@@ -411,6 +411,8 @@ struct ssd_info{
 	FILE * statisticfile;
     //记录缓存变化和服务质量关系
     FILE * dram_file;
+    //record tail time
+    FILE * tail_time;
 
     struct parameter_value *parameter;   //SSD锟斤拷锟斤拷锟斤拷锟斤拷
 	struct dram_info *dram;
@@ -577,8 +579,15 @@ struct ssd_info{
 	unsigned long long new_page_count;
     //周期计算缓存命中率
     long window_record;
-    int circle_times;
+    int circle_times;   //>0代表数据在统计 -1代表正在拟合kc -2代表运行时状态
     int record_capacity;
+    //模型拟合的周期
+    long window_fit;
+    int adjust_info;    //判断本轮调整是否完成
+    int adjust_SSD1;  //被调整的三个ssd
+    int adjust_SSD2;
+    int adjust_SSD3;
+    int64_t backup_store_id;
 };
 
 struct wl_table {
@@ -923,6 +932,7 @@ struct sub_request{
     struct sub_request *backup_sub;
     struct sub_request *prototype_sub;
 	int parity_flag;
+    int64_t backup_store_id;
 };
 
 

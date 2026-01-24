@@ -109,15 +109,6 @@ def main():
     """主函数：从命令行参数获取输入输出文件"""
     if len(sys.argv) != 3:
         print("用法: python calculate_ssd_params.py <输入CSV文件> <输出JSON文件>")
-        print("\n输入CSV文件格式:")
-        print("  第一列: SSD编号 (如 1, 2, 3, 4)")
-        print("  第二列: CacheSize (缓存大小)")
-        print("  第三列: HitRate (命中率)")
-        print("\n示例内容:")
-        print("  1,1.0,0.1")
-        print("  1,2.0,0.2")
-        print("  2,1.0,0.15")
-        print("  2,2.0,0.25")
         sys.exit(1)
 
     input_file = sys.argv[1]

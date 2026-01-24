@@ -1751,20 +1751,12 @@ void add_last_sub_to_buffer(struct ssd_info *ssd,int ssd_buffer_num,struct sub_r
     switch(ssd_buffer_num){
         case 0:
             if(last_sub!=NULL) {
-//                free_sector = ssd->dram->SSD1_buffer->max_buffer_sector - ssd->dram->SSD1_buffer->buffer_sector_count;
-                free_sector = ssd->dram->SSD1_buffer->backup_capacity - ssd->dram->SSD1_buffer->backup_sector_count;
+                // free_sector = ssd->dram->SSD1_buffer->backup_capacity - ssd->dram->SSD1_buffer->backup_sector_count;
+                free_sector = ssd->dram->SSD1_buffer->max_buffer_sector - ssd->dram->SSD1_buffer->buffer_sector_count;
                 if (free_sector >= sector_count) {
                     ssd->dram->buffer->write_free++;
                     flag = 1;
                     last_sub->additional_flag = 0;
-                }else{
-//                    free_sector = ssd->dram->SSD1_buffer->max_buffer_sector - ssd->dram->SSD1_buffer->buffer_sector_count;
-                    free_sector = compute_free_sector(ssd,0);
-                    if(free_sector >= sector_count){
-                        last_sub->additional_flag = 1;
-                    }else{
-                        abort();
-                    }
                 }
             }
             if(ssd->dram->SSD1_buffer->temp_buffer_head == NULL)
@@ -1775,39 +1767,24 @@ void add_last_sub_to_buffer(struct ssd_info *ssd,int ssd_buffer_num,struct sub_r
                 ssd->dram->SSD1_buffer->temp_buffer_tail->next_subs = last_sub;
                 ssd->dram->SSD1_buffer->temp_buffer_tail = last_sub;
             }
-//            ssd->dram->SSD1_buffer->buffer_sector_count += sector_count;
-//            ssd->dram->SSD1_buffer->backup_capacity += sector_count;
-//            ssd->dram->SSD1_buffer->backup_sector_count += sector_count;
-            if(last_sub->additional_flag == 1){
-                ssd->dram->SSD1_buffer->buffer_sector_count += sector_count;
-                ssd->dram->SSD1_buffer->additional_capacity += sector_count;
+            if(ssd->dram->SSD1_buffer->buffer_sector_count + sector_count > ssd->dram->SSD1_buffer->max_buffer_sector){
+                ssd->dram->SSD1_buffer->buffer_sector_count = ssd->dram->SSD1_buffer->max_buffer_sector;
             }else{
-                ssd->dram->SSD1_buffer->backup_sector_count += sector_count;
+                ssd->dram->SSD1_buffer->buffer_sector_count += sector_count;
             }
             if(ssd->dram->SSD1_buffer->backup_sector_count > ssd->max_ssd1){
                 ssd->max_ssd1 = ssd->dram->SSD1_buffer->backup_sector_count;
             }
-//            if(ssd->dram->SSD1_buffer->backup_sector_count >= ssd->max_ssd1){
-//                ssd->max_ssd1 = ssd->dram->SSD1_buffer->backup_sector_count;
-//            }
             break;
 
         case 1:
             if(last_sub!=NULL) {
-//                free_sector = ssd->dram->SSD2_buffer->max_buffer_sector - ssd->dram->SSD2_buffer->buffer_sector_count;
-                free_sector = ssd->dram->SSD2_buffer->backup_capacity - ssd->dram->SSD2_buffer->backup_sector_count;
+                // free_sector = ssd->dram->SSD2_buffer->backup_capacity - ssd->dram->SSD2_buffer->backup_sector_count;
+                free_sector = ssd->dram->SSD2_buffer->max_buffer_sector - ssd->dram->SSD2_buffer->buffer_sector_count;
                 if (free_sector >= sector_count) {
                     ssd->dram->buffer->write_free++;
                     flag = 1;
                     last_sub->additional_flag = 0;
-                }else{
-//                    free_sector = ssd->dram->SSD2_buffer->max_buffer_sector - ssd->dram->SSD2_buffer->buffer_sector_count;
-                    free_sector = compute_free_sector(ssd,1);
-                    if(free_sector >= sector_count){
-                        last_sub->additional_flag = 1;
-                    }else{
-                        abort();
-                    }
                 }
             }
             if(ssd->dram->SSD2_buffer->temp_buffer_head == NULL)
@@ -1818,15 +1795,19 @@ void add_last_sub_to_buffer(struct ssd_info *ssd,int ssd_buffer_num,struct sub_r
                 ssd->dram->SSD2_buffer->temp_buffer_tail->next_subs = last_sub;
                 ssd->dram->SSD2_buffer->temp_buffer_tail = last_sub;
             }
-//            ssd->dram->SSD2_buffer->buffer_sector_count += sector_count;
-//            ssd->dram->SSD2_buffer->backup_capacity += sector_count;
-//            ssd->dram->SSD2_buffer->backup_sector_count += sector_count;
-            if(last_sub->additional_flag == 1){
-                ssd->dram->SSD2_buffer->buffer_sector_count += sector_count;
-                ssd->dram->SSD2_buffer->additional_capacity += sector_count;
+            if(ssd->dram->SSD2_buffer->buffer_sector_count + sector_count > ssd->dram->SSD2_buffer->max_buffer_sector){
+                ssd->dram->SSD2_buffer->buffer_sector_count = ssd->dram->SSD2_buffer->max_buffer_sector;
             }else{
-                ssd->dram->SSD2_buffer->backup_sector_count += sector_count;
+                ssd->dram->SSD2_buffer->buffer_sector_count += sector_count;
             }
+//            ssd->dram->SSD2_buffer->backup_capacity += sector_count;
+            //    ssd->dram->SSD2_buffer->backup_sector_count += sector_count;
+            // if(last_sub->additional_flag == 1){
+            //     ssd->dram->SSD2_buffer->buffer_sector_count += sector_count;
+            //     ssd->dram->SSD2_buffer->additional_capacity += sector_count;
+            // }else{
+            //     ssd->dram->SSD2_buffer->backup_sector_count += sector_count;
+            // }
             if(ssd->dram->SSD2_buffer->backup_sector_count > ssd->max_ssd2){
                 ssd->max_ssd2 = ssd->dram->SSD2_buffer->backup_sector_count;
             }
@@ -1837,20 +1818,12 @@ void add_last_sub_to_buffer(struct ssd_info *ssd,int ssd_buffer_num,struct sub_r
 
         case 2:
             if(last_sub!=NULL) {
-//                free_sector = ssd->dram->SSD3_buffer->max_buffer_sector - ssd->dram->SSD3_buffer->buffer_sector_count;
-                free_sector = ssd->dram->SSD3_buffer->backup_capacity - ssd->dram->SSD3_buffer->backup_sector_count;
+                // free_sector = ssd->dram->SSD3_buffer->backup_capacity - ssd->dram->SSD3_buffer->backup_sector_count;
+                free_sector = ssd->dram->SSD3_buffer->max_buffer_sector - ssd->dram->SSD3_buffer->buffer_sector_count;
                 if (free_sector >= sector_count) {
                     ssd->dram->buffer->write_free++;
                     flag = 1;
                     last_sub->additional_flag = 0;
-                }else{
-//                    free_sector = ssd->dram->SSD3_buffer->max_buffer_sector - ssd->dram->SSD3_buffer->buffer_sector_count;
-                    free_sector = compute_free_sector(ssd,2);
-                    if(free_sector >= sector_count){
-                        last_sub->additional_flag = 1;
-                    }else{
-                        abort();
-                    }
                 }
             }
             if(ssd->dram->SSD3_buffer->temp_buffer_head == NULL)
@@ -1861,15 +1834,19 @@ void add_last_sub_to_buffer(struct ssd_info *ssd,int ssd_buffer_num,struct sub_r
                 ssd->dram->SSD3_buffer->temp_buffer_tail->next_subs = last_sub;
                 ssd->dram->SSD3_buffer->temp_buffer_tail = last_sub;
             }
-//            ssd->dram->SSD3_buffer->buffer_sector_count += sector_count;
-//            ssd->dram->SSD3_buffer->backup_capacity += sector_count;
-//            ssd->dram->SSD3_buffer->backup_sector_count += sector_count;
-            if(last_sub->additional_flag == 1){
-                ssd->dram->SSD3_buffer->buffer_sector_count += sector_count;
-                ssd->dram->SSD3_buffer->additional_capacity += sector_count;
+            if(ssd->dram->SSD3_buffer->buffer_sector_count + sector_count > ssd->dram->SSD3_buffer->max_buffer_sector){
+                ssd->dram->SSD3_buffer->buffer_sector_count = ssd->dram->SSD3_buffer->max_buffer_sector;
             }else{
-                ssd->dram->SSD3_buffer->backup_sector_count += sector_count;
+                ssd->dram->SSD3_buffer->buffer_sector_count += sector_count;
             }
+//            ssd->dram->SSD3_buffer->backup_capacity += sector_count;
+            //    ssd->dram->SSD3_buffer->backup_sector_count += sector_count;
+            // if(last_sub->additional_flag == 1){
+            //     ssd->dram->SSD3_buffer->buffer_sector_count += sector_count;
+            //     ssd->dram->SSD3_buffer->additional_capacity += sector_count;
+            // }else{
+            //     ssd->dram->SSD3_buffer->backup_sector_count += sector_count;
+            // }
             if(ssd->dram->SSD3_buffer->backup_sector_count > ssd->max_ssd3){
                 ssd->max_ssd3 = ssd->dram->SSD3_buffer->backup_sector_count;
             }
@@ -1880,21 +1857,22 @@ void add_last_sub_to_buffer(struct ssd_info *ssd,int ssd_buffer_num,struct sub_r
 
         case 3:
             if(last_sub!=NULL) {
-//                free_sector = ssd->dram->SSD4_buffer->max_buffer_sector - ssd->dram->SSD4_buffer->buffer_sector_count;
-                free_sector = ssd->dram->SSD4_buffer->backup_capacity - ssd->dram->SSD4_buffer->backup_sector_count;
+                // free_sector = ssd->dram->SSD4_buffer->backup_capacity - ssd->dram->SSD4_buffer->backup_sector_count;
+                free_sector = ssd->dram->SSD4_buffer->max_buffer_sector - ssd->dram->SSD4_buffer->buffer_sector_count;
                 if (free_sector >= sector_count) {
                     ssd->dram->buffer->write_free++;
                     flag = 1;
                     last_sub->additional_flag = 0;
-                }else{
-//                    free_sector = ssd->dram->SSD4_buffer->max_buffer_sector - ssd->dram->SSD4_buffer->buffer_sector_count;
-                    free_sector = compute_free_sector(ssd,3);
-                    if(free_sector >= sector_count){
-                        last_sub->additional_flag = 1;
-                    }else{
-                        abort();
-                    }
                 }
+//                 else{
+// //                    free_sector = ssd->dram->SSD4_buffer->max_buffer_sector - ssd->dram->SSD4_buffer->buffer_sector_count;
+//                     free_sector = compute_free_sector(ssd,3);
+//                     if(free_sector >= sector_count){
+//                         last_sub->additional_flag = 1;
+//                     }else{
+//                         abort();
+//                     }
+//                 }
             }
             if(ssd->dram->SSD4_buffer->temp_buffer_head == NULL)
             {
@@ -1904,15 +1882,19 @@ void add_last_sub_to_buffer(struct ssd_info *ssd,int ssd_buffer_num,struct sub_r
                 ssd->dram->SSD4_buffer->temp_buffer_tail->next_subs = last_sub;
                 ssd->dram->SSD4_buffer->temp_buffer_tail = last_sub;
             }
-//            ssd->dram->SSD4_buffer->buffer_sector_count += sector_count;
-//            ssd->dram->SSD4_buffer->backup_capacity += sector_count;
-//            ssd->dram->SSD4_buffer->backup_sector_count += sector_count;
-            if(last_sub->additional_flag == 1){
-                ssd->dram->SSD4_buffer->buffer_sector_count += sector_count;
-                ssd->dram->SSD4_buffer->additional_capacity += sector_count;
+            if(ssd->dram->SSD4_buffer->buffer_sector_count + sector_count > ssd->dram->SSD4_buffer->max_buffer_sector){
+                ssd->dram->SSD4_buffer->buffer_sector_count = ssd->dram->SSD4_buffer->max_buffer_sector;
             }else{
-                ssd->dram->SSD4_buffer->backup_sector_count += sector_count;
+                ssd->dram->SSD4_buffer->buffer_sector_count += sector_count;
             }
+//            ssd->dram->SSD4_buffer->backup_capacity += sector_count;
+            //    ssd->dram->SSD4_buffer->backup_sector_count += sector_count;
+            // if(last_sub->additional_flag == 1){
+            //     ssd->dram->SSD4_buffer->buffer_sector_count += sector_count;
+            //     ssd->dram->SSD4_buffer->additional_capacity += sector_count;
+            // }else{
+            //     ssd->dram->SSD4_buffer->backup_sector_count += sector_count;
+            // }
             if(ssd->dram->SSD4_buffer->backup_sector_count > ssd->max_ssd4){
                 ssd->max_ssd4 = ssd->dram->SSD4_buffer->backup_sector_count;
             }
@@ -1937,7 +1919,7 @@ void del_last_sub_from_buffer(struct ssd_info *ssd,int ssd_buffer_num,unsigned i
         case 0:
             pop_sub = ssd->dram->SSD1_buffer->temp_buffer_head;
 //            if(pop_sub->lpn == last_sub->lpn && pop_sub->raidNUM == last_sub->raidNUM && pop_sub->patch == last_sub->patch)
-            if(pop_sub->sub_id == last_sub_id)
+            if(pop_sub->backup_store_id == last_sub_id)  //代表是第一个
             {
                 ssd->dram->SSD1_buffer->temp_buffer_head = ssd->dram->SSD1_buffer->temp_buffer_head->next_subs;
                 if(ssd->dram->SSD1_buffer->temp_buffer_head == NULL){
@@ -1962,7 +1944,7 @@ void del_last_sub_from_buffer(struct ssd_info *ssd,int ssd_buffer_num,unsigned i
                 pop_sub = ssd->dram->SSD1_buffer->temp_buffer_head->next_subs;
                 while(pop_sub != NULL){
 //                    if(pop_sub->lpn == last_sub->lpn && pop_sub->raidNUM == last_sub->raidNUM && pop_sub->patch == last_sub->patch)
-                    if(pop_sub->sub_id == last_sub_id)
+                    if(pop_sub->backup_store_id == last_sub_id)
                     {
                         pre->next_subs = pop_sub->next_subs;
                         if(pre->next_subs == NULL){
@@ -1996,7 +1978,7 @@ void del_last_sub_from_buffer(struct ssd_info *ssd,int ssd_buffer_num,unsigned i
         case 1:
             pop_sub = ssd->dram->SSD2_buffer->temp_buffer_head;
 //            if(pop_sub->lpn == last_sub->lpn && pop_sub->raidNUM == last_sub->raidNUM && pop_sub->patch == last_sub->patch)
-            if(pop_sub->sub_id == last_sub_id)
+            if(pop_sub->backup_store_id == last_sub_id)
             {
                 ssd->dram->SSD2_buffer->temp_buffer_head = ssd->dram->SSD2_buffer->temp_buffer_head->next_subs;
                 if(ssd->dram->SSD2_buffer->temp_buffer_head == NULL){
@@ -2020,7 +2002,7 @@ void del_last_sub_from_buffer(struct ssd_info *ssd,int ssd_buffer_num,unsigned i
                 pop_sub = ssd->dram->SSD2_buffer->temp_buffer_head->next_subs;
                 while(pop_sub != NULL){
 //                    if(pop_sub->lpn == last_sub->lpn && pop_sub->raidNUM == last_sub->raidNUM && pop_sub->patch == last_sub->patch)
-                    if(pop_sub->sub_id == last_sub_id)
+                    if(pop_sub->backup_store_id == last_sub_id)
                     {
                         pre->next_subs = pop_sub->next_subs;
                         if(pre->next_subs == NULL){
@@ -2054,7 +2036,7 @@ void del_last_sub_from_buffer(struct ssd_info *ssd,int ssd_buffer_num,unsigned i
         case 2:
             pop_sub = ssd->dram->SSD3_buffer->temp_buffer_head;
 //            if(pop_sub->lpn == last_sub->lpn && pop_sub->raidNUM == last_sub->raidNUM && pop_sub->patch == last_sub->patch)
-            if(pop_sub->sub_id == last_sub_id)
+            if(pop_sub->backup_store_id == last_sub_id)
             {
                 ssd->dram->SSD3_buffer->temp_buffer_head = ssd->dram->SSD3_buffer->temp_buffer_head->next_subs;
                 if(ssd->dram->SSD3_buffer->temp_buffer_head == NULL){
@@ -2078,7 +2060,7 @@ void del_last_sub_from_buffer(struct ssd_info *ssd,int ssd_buffer_num,unsigned i
                 pop_sub = ssd->dram->SSD3_buffer->temp_buffer_head->next_subs;
                 while(pop_sub != NULL){
 //                    if(pop_sub->lpn == last_sub->lpn && pop_sub->raidNUM == last_sub->raidNUM && pop_sub->patch == last_sub->patch)
-                    if(pop_sub->sub_id == last_sub_id)
+                    if(pop_sub->backup_store_id == last_sub_id)
                     {
                         pre->next_subs = pop_sub->next_subs;
                         if(pre->next_subs == NULL){
@@ -2112,7 +2094,7 @@ void del_last_sub_from_buffer(struct ssd_info *ssd,int ssd_buffer_num,unsigned i
         case 3:
             pop_sub = ssd->dram->SSD4_buffer->temp_buffer_head;
 //            if(pop_sub->lpn == last_sub->lpn && pop_sub->raidNUM == last_sub->raidNUM && pop_sub->patch == last_sub->patch)
-            if(pop_sub->sub_id == last_sub_id)
+            if(pop_sub->backup_store_id == last_sub_id)
             {
                 ssd->dram->SSD4_buffer->temp_buffer_head = ssd->dram->SSD4_buffer->temp_buffer_head->next_subs;
                 if(ssd->dram->SSD4_buffer->temp_buffer_head == NULL){
@@ -2136,7 +2118,7 @@ void del_last_sub_from_buffer(struct ssd_info *ssd,int ssd_buffer_num,unsigned i
                 pop_sub = ssd->dram->SSD4_buffer->temp_buffer_head->next_subs;
                 while(pop_sub != NULL){
 //                    if(pop_sub->lpn == last_sub->lpn && pop_sub->raidNUM == last_sub->raidNUM && pop_sub->patch == last_sub->patch)
-                    if(pop_sub->sub_id == last_sub_id)
+                    if(pop_sub->backup_store_id == last_sub_id)
                     {
                         pre->next_subs = pop_sub->next_subs;
                         if(pre->next_subs == NULL){
@@ -2294,6 +2276,489 @@ bool find_repetition_backup_sub(struct ssd_info *ssd,struct request *req,struct 
     return false;
 }
 
+//void active_pop(struct ssd_info *ssd,int ssd_buffer_num,struct request *req,int count_flag){
+//    unsigned free_sector = 0;
+//    int flag = 0,write_back_count = 0;
+//    struct buffer_group *pt,*pop_node;
+//    struct sub_request *sub_req=NULL,*update=NULL,*pop_sub=NULL;
+//    unsigned int sub_req_state=0, sub_req_size=0,sub_req_lpn=0,sub_req_channel=0,sub_req_first=0;
+//    double proportion;
+//    int pop_before = 0;
+//    int pop_after = 0;
+//    int pop_sector = ssd->dram->dram_capacity/4/1024/100;
+//    unsigned int upper_limit = ssd->dram->dram_capacity/4/1024/10;
+//    int crowded_count = 0;
+//    int totoal_pop_sector = 0;
+//    int sector = 16;
+//    int extra_temp_sector = 0;
+//
+//    switch(ssd_buffer_num){
+//        case 0:
+//            free_sector = ssd->dram->SSD1_buffer->max_buffer_sector - ssd->dram->SSD1_buffer->buffer_sector_count;
+//            if(ssd->channel_head[0].corwded_count != 0){
+//                crowded_count = 1 << (ssd->channel_head[0].corwded_count -1);
+//            }
+//            pop_sector = pop_sector * crowded_count;
+//            if(pop_sector > upper_limit){
+//                pop_sector = upper_limit;
+//            }
+//            if(ssd->channel_head[0].current_limit != ssd->window_count){
+//                if(ssd->channel_head[0].corwded_count == 1){
+//                    ssd->dram->SSD1_buffer->temp_store_sector = ssd->dram->SSD1_buffer->temp_store_sector/2;
+//                }
+//                ssd->channel_head[0].current_limit = ssd->window_count;
+//            }
+//            // if(ssd->channel_head[0].current_limit != ssd->channel_head[0].corwded_count){
+//            //     ssd->dram->SSD1_buffer->temp_store_sector = 0;
+//            // }
+//            // if (ssd->dram->SSD1_buffer->extra_buffer > 0)
+//            if(ssd->dram->SSD1_buffer->temp_store_sector < pop_sector){
+//                // while(pop_sector > 0)
+//                // {
+//                for(int i = 0;i < 1;i++)
+//                {
+//                    if (ssd->dram->SSD1_buffer->buffer_tail != NULL) {
+//                        sub_req = NULL;
+//                        pop_sub = ssd->dram->SSD1_buffer->buffer_tail->sub;
+//                        sub_req_state = ssd->dram->SSD1_buffer->buffer_tail->stored;
+//                        sub_req_size = size(ssd->dram->SSD1_buffer->buffer_tail->stored);
+//                        sub_req_lpn = ssd->dram->SSD1_buffer->buffer_tail->group;
+//                        sub_req_first = ssd->dram->SSD1_buffer->buffer_tail->first_write;
+//                        pop_sub->pop_patch = -2;
+//                        pop_sub->req = NULL;
+//                        pop_sub->next_subs = NULL;
+//                        if (sub_req_first) {
+//                            active_pop_add_sub2channel(ssd, pop_sub, req, sub_req_lpn, sub_req_state, sub_req_size);
+//                        } else {
+//                            ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].allChange++;
+//                            if (ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].allChange == 1) {
+//                                ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].changeState = sub_req_state;
+//                            } else {
+//                                ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].changeState |= sub_req_state;
+//                            }
+//                            active_pop_add_sub2channel(ssd, pop_sub, req, sub_req_lpn, sub_req_state, sub_req_size);
+//                        }
+//
+//                        // if(ssd->dram->SSD1_buffer->extra_buffer > 0){
+//                        //     if(size(sub_req_state) <= ssd->dram->SSD1_buffer->extra_buffer){
+//                        //         ssd->dram->SSD1_buffer->backup_sector_count -= size(sub_req_state);
+//                        //         ssd->dram->SSD1_buffer->extra_buffer -= size(sub_req_state);
+//                        //     }else{
+//                        //         unsigned int pop_sector = 0;
+//                        //         ssd->dram->SSD1_buffer->backup_sector_count -= ssd->dram->SSD1_buffer->extra_buffer;
+//                        //         pop_sector = size(sub_req_state) - ssd->dram->SSD1_buffer->extra_buffer;
+//                        //         ssd->dram->SSD1_buffer->buffer_sector_count =
+//                        //                 ssd->dram->SSD1_buffer->buffer_sector_count - pop_sector;
+//                        //         ssd->dram->SSD1_buffer->extra_buffer = 0;
+//                        //     }
+//                        // }
+//
+//                        // ssd->dram->SSD1_buffer->buffer_sector_count =
+//                        //         ssd->dram->SSD1_buffer->buffer_sector_count - sector;
+//
+//
+//                        // pop_sector -= sub_req_size;
+//                        pt = ssd->dram->SSD1_buffer->buffer_tail;
+//
+//                        hash_del(ssd, ssd->dram->SSD1_buffer, (HASH_NODE *) pt, pop_sub->raidNUM);
+//                        if (ssd->dram->SSD1_buffer->buffer_head->LRU_link_next == NULL) {
+//                            ssd->dram->SSD1_buffer->buffer_head = NULL;
+//                            ssd->dram->SSD1_buffer->buffer_tail = NULL;
+//                        } else {
+//                            ssd->dram->SSD1_buffer->buffer_tail = ssd->dram->SSD1_buffer->buffer_tail->LRU_link_pre;
+//                            ssd->dram->SSD1_buffer->buffer_tail->LRU_link_next = NULL;
+//                        }
+//                        pt->LRU_link_next = NULL;
+//                        pt->LRU_link_pre = NULL;
+//
+//                        hash_node_free(ssd->dram->SSD1_buffer, (HASH_NODE *) pt);
+//                        pt = NULL;
+//
+//                        //                        ssd->dram->buffer_free_sectors[0].free_sector =
+//                        //                                ssd->dram->SSD1_buffer->max_buffer_sector - ssd->dram->SSD1_buffer->buffer_sector_count;
+//                    } else {
+//                        break;
+//                    }
+//                    ssd->dram->SSD1_buffer->buffer_sector_count -= sector;
+//                    ssd->dram->SSD1_buffer->temp_store_sector += sector;
+//                }
+//                // }
+//
+//                // int add_back_sector = 0;
+//                // if(ssd->dram->SSD1_buffer->temp_store_sector !=0 ){
+//                //     if(sector > ssd->dram->SSD1_buffer->temp_store_sector){
+//                //         add_back_sector = sector - ssd->dram->SSD1_buffer->temp_store_sector;
+//                //         ssd->dram->SSD1_buffer->backup_sector_count -= ssd->dram->SSD1_buffer->temp_store_sector;
+//                //         ssd->dram->SSD1_buffer->temp_store_sector = 0;
+//                //         ssd->dram->SSD1_buffer->backup_capacity += add_back_sector;
+//                //     }else{
+//                //         ssd->dram->SSD1_buffer->temp_store_sector -= sector;
+//                //         ssd->dram->SSD1_buffer->backup_sector_count -= sector;
+//                //     }
+//                // }else{
+//                //     ssd->dram->SSD1_buffer->backup_capacity += sector;
+//                // }
+//                // if(ssd->dram->SSD1_buffer->backup_sector_count > 4000){
+//                //      int a = 0;
+//                // }
+//            }
+////            }
+//            break;
+//
+//        case 1:
+//            free_sector = ssd->dram->SSD2_buffer->max_buffer_sector - ssd->dram->SSD2_buffer->buffer_sector_count;
+//            if(ssd->channel_head[1].corwded_count != 0){
+//                crowded_count = 1 << (ssd->channel_head[1].corwded_count -1);
+//            }
+//            pop_sector = pop_sector * crowded_count;
+//            if(pop_sector > upper_limit){
+//                pop_sector = upper_limit;
+//            }
+//            if(ssd->channel_head[1].current_limit != ssd->window_count){
+//                if(ssd->channel_head[1].corwded_count == 1){
+//                    ssd->dram->SSD2_buffer->temp_store_sector = ssd->dram->SSD2_buffer->temp_store_sector;
+//                }
+//                ssd->channel_head[1].current_limit = ssd->window_count;
+//            }
+//            // if(ssd->channel_head[1].current_limit != ssd->channel_head[1].corwded_count){
+//            //     ssd->dram->SSD2_buffer->temp_store_sector = 0;
+//            // }
+//            extra_temp_sector = pop_sector - (ssd->dram->SSD2_buffer->backup_sector_count - ssd->dram->SSD2_buffer->temp_store_sector);
+//            // if (ssd->dram->SSD2_buffer->extra_buffer > 0)
+//            if(ssd->dram->SSD2_buffer->temp_store_sector < pop_sector){
+//                // totoal_pop_sector += pop_sector;
+//                // while(pop_sector > 0)
+//                // {
+//                for (int i = 0; i < 1; i++)
+//                {
+//                    if (ssd->dram->SSD2_buffer->buffer_tail != NULL) {
+//                        sub_req = NULL;
+//                        pop_sub = ssd->dram->SSD2_buffer->buffer_tail->sub;
+//                        sub_req_state = ssd->dram->SSD2_buffer->buffer_tail->stored;
+//                        sub_req_size = size(ssd->dram->SSD2_buffer->buffer_tail->stored);
+//                        sub_req_lpn = ssd->dram->SSD2_buffer->buffer_tail->group;
+//                        sub_req_first = ssd->dram->SSD2_buffer->buffer_tail->first_write;
+//                        pop_sub->pop_patch = -2;
+//                        pop_sub->req = NULL;
+//                        pop_sub->next_subs = NULL;
+//                        if (sub_req_first) {
+//                            active_pop_add_sub2channel(ssd, pop_sub, req, sub_req_lpn, sub_req_state, sub_req_size);
+//                        } else {
+//                            ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].allChange++;
+//                            if (ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].allChange == 1) {
+//                                ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].changeState = sub_req_state;
+//                            } else {
+//                                ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].changeState |= sub_req_state;
+//                            }
+//                            active_pop_add_sub2channel(ssd, pop_sub, req, sub_req_lpn, sub_req_state, sub_req_size);
+//                        }
+//
+//                        // if(ssd->dram->SSD2_buffer->extra_buffer > 0){
+//                        //     if(size(sub_req_state) <= ssd->dram->SSD2_buffer->extra_buffer){
+//                        //         ssd->dram->SSD2_buffer->backup_sector_count -= size(sub_req_state);
+//                        //         ssd->dram->SSD2_buffer->extra_buffer -= size(sub_req_state);
+//                        //     }else{
+//                        //         unsigned int pop_sector = 0;
+//                        //         ssd->dram->SSD2_buffer->backup_sector_count -= ssd->dram->SSD2_buffer->extra_buffer;
+//                        //         pop_sector = size(sub_req_state) - ssd->dram->SSD2_buffer->extra_buffer;
+//                        //         ssd->dram->SSD2_buffer->buffer_sector_count =
+//                        //                 ssd->dram->SSD2_buffer->buffer_sector_count - pop_sector;
+//                        //         ssd->dram->SSD2_buffer->extra_buffer = 0;
+//                        //     }
+//                        // }
+//
+//                        //    ssd->dram->SSD2_buffer->buffer_sector_count =
+//                        //            ssd->dram->SSD2_buffer->buffer_sector_count - sub_req_size;
+//
+//
+//
+//                        // pop_sector -= sub_req_size;
+//                        pt = ssd->dram->SSD2_buffer->buffer_tail;
+//
+//                        hash_del(ssd, ssd->dram->SSD2_buffer, (HASH_NODE *) pt, pop_sub->raidNUM);
+//                        if (ssd->dram->SSD2_buffer->buffer_head->LRU_link_next == NULL) {
+//                            ssd->dram->SSD2_buffer->buffer_head = NULL;
+//                            ssd->dram->SSD2_buffer->buffer_tail = NULL;
+//                        } else {
+//                            ssd->dram->SSD2_buffer->buffer_tail = ssd->dram->SSD2_buffer->buffer_tail->LRU_link_pre;
+//                            ssd->dram->SSD2_buffer->buffer_tail->LRU_link_next = NULL;
+//                        }
+//                        pt->LRU_link_next = NULL;
+//                        pt->LRU_link_pre = NULL;
+//
+//                        hash_node_free(ssd->dram->SSD2_buffer, (HASH_NODE *) pt);
+//                        pt = NULL;
+//
+////                        ssd->dram->buffer_free_sectors[1].free_sector =
+////                                ssd->dram->SSD2_buffer->max_buffer_sector - ssd->dram->SSD2_buffer->buffer_sector_count;
+//                    } else {
+//                        break;
+//                    }
+//                    ssd->dram->SSD2_buffer->buffer_sector_count -= sector;
+//                    ssd->dram->SSD2_buffer->temp_store_sector += sector;
+//                }
+//                // }
+//                // int add_back_sector = 0;
+//                // if(ssd->dram->SSD2_buffer->temp_store_sector !=0 ){
+//                //     if(sector > ssd->dram->SSD2_buffer->temp_store_sector){
+//                //         add_back_sector = sector - ssd->dram->SSD2_buffer->temp_store_sector;
+//                //         ssd->dram->SSD2_buffer->backup_sector_count -= ssd->dram->SSD2_buffer->temp_store_sector;
+//                //         ssd->dram->SSD2_buffer->temp_store_sector = 0;
+//                //         ssd->dram->SSD2_buffer->backup_capacity += add_back_sector;
+//                //     }else{
+//                //         ssd->dram->SSD2_buffer->temp_store_sector -= sector;
+//                //         ssd->dram->SSD2_buffer->backup_sector_count -= sector;
+//                //     }
+//                // }else{
+//                //     ssd->dram->SSD2_buffer->backup_capacity += sector;
+//                // }
+//                // ssd->dram->SSD2_buffer->buffer_sector_count -= sector;
+//                // ssd->dram->SSD2_buffer->temp_store_sector += sector;
+//            }
+////            }
+//            break;
+//
+//        case 2:
+////            proportion = (double)ssd->dram->SSD3_buffer->backup_capacity / ssd->dram->SSD3_buffer->current_max_sector;
+////            if(proportion <= 0.1) {
+//            // pop_before = ssd->dram->SSD3_buffer->buffer_sector_count;
+//            free_sector = ssd->dram->SSD3_buffer->max_buffer_sector - ssd->dram->SSD3_buffer->buffer_sector_count;
+//            if(ssd->channel_head[2].corwded_count != 0){
+//                crowded_count = 1 << (ssd->channel_head[2].corwded_count -1);
+//            }
+//            pop_sector = pop_sector * crowded_count;
+//            if(pop_sector > upper_limit){
+//                pop_sector = upper_limit;
+//            }
+//            if(ssd->channel_head[2].current_limit != ssd->window_count){
+//                if(ssd->channel_head[2].corwded_count == 1){
+//                    ssd->dram->SSD3_buffer->temp_store_sector = ssd->dram->SSD3_buffer->temp_store_sector/2;
+//                }
+//                ssd->channel_head[2].current_limit = ssd->window_count;
+//            }
+//            // if(ssd->channel_head[2].current_limit != ssd->channel_head[2].corwded_count){
+//            //     ssd->dram->SSD3_buffer->temp_store_sector = 0;
+//            // }
+//            extra_temp_sector = pop_sector - (ssd->dram->SSD3_buffer->backup_sector_count - ssd->dram->SSD3_buffer->temp_store_sector);
+//            // if (ssd->dram->SSD3_buffer->extra_buffer > 0)
+//            if(ssd->dram->SSD3_buffer->temp_store_sector < pop_sector){
+//                // totoal_pop_sector += pop_sector;
+//                // while(pop_sector > 0)
+//                // {
+//                for(int i = 0;i < 1;i++)
+//                {
+//                    if (ssd->dram->SSD3_buffer->buffer_tail != NULL) {
+//                        sub_req = NULL;
+//                        pop_sub = ssd->dram->SSD3_buffer->buffer_tail->sub;
+//                        sub_req_state = ssd->dram->SSD3_buffer->buffer_tail->stored;
+//                        sub_req_size = size(ssd->dram->SSD3_buffer->buffer_tail->stored);
+//                        sub_req_lpn = ssd->dram->SSD3_buffer->buffer_tail->group;
+//                        sub_req_first = ssd->dram->SSD3_buffer->buffer_tail->first_write;
+//                        pop_sub->pop_patch = -2;
+//                        pop_sub->req = NULL;
+//                        pop_sub->next_subs = NULL;
+//                        if (sub_req_first) {
+//                            active_pop_add_sub2channel(ssd, pop_sub, req, sub_req_lpn, sub_req_state, sub_req_size);
+//                        } else {
+//                            ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].allChange++;
+//                            if (ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].allChange == 1) {
+//                                ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].changeState = sub_req_state;
+//                            } else {
+//                                ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].changeState |= sub_req_state;
+//                            }
+//                            active_pop_add_sub2channel(ssd, pop_sub, req, sub_req_lpn, sub_req_state, sub_req_size);
+//
+//                        }
+//
+//                        // if(ssd->dram->SSD3_buffer->extra_buffer > 0){
+//                        //     if(size(sub_req_state) <= ssd->dram->SSD3_buffer->extra_buffer){
+//                        //         ssd->dram->SSD3_buffer->backup_sector_count -= size(sub_req_state);
+//                        //         ssd->dram->SSD3_buffer->extra_buffer -= size(sub_req_state);
+//                        //     }else{
+//                        //         unsigned int pop_sector = 0;
+//                        //         ssd->dram->SSD3_buffer->backup_sector_count -= ssd->dram->SSD3_buffer->extra_buffer;
+//                        //         pop_sector = size(sub_req_state) - ssd->dram->SSD3_buffer->extra_buffer;
+//                        //         ssd->dram->SSD3_buffer->buffer_sector_count =
+//                        //                 ssd->dram->SSD3_buffer->buffer_sector_count - pop_sector;
+//                        //         ssd->dram->SSD3_buffer->extra_buffer = 0;
+//                        //     }
+//                        // }
+//
+//                        //    ssd->dram->SSD3_buffer->buffer_sector_count =
+//                        //            ssd->dram->SSD3_buffer->buffer_sector_count - sub_req_size;
+//
+//
+//                        // pop_sector -= sub_req_size;
+//                        pt = ssd->dram->SSD3_buffer->buffer_tail;
+//
+//                        hash_del(ssd, ssd->dram->SSD3_buffer, (HASH_NODE *) pt, pop_sub->raidNUM);
+//                        if (ssd->dram->SSD3_buffer->buffer_head->LRU_link_next == NULL) {
+//                            ssd->dram->SSD3_buffer->buffer_head = NULL;
+//                            ssd->dram->SSD3_buffer->buffer_tail = NULL;
+//                        } else {
+//                            ssd->dram->SSD3_buffer->buffer_tail = ssd->dram->SSD3_buffer->buffer_tail->LRU_link_pre;
+//                            ssd->dram->SSD3_buffer->buffer_tail->LRU_link_next = NULL;
+//                        }
+//
+//                        pt->LRU_link_next = NULL;
+//                        pt->LRU_link_pre = NULL;
+//
+//                        hash_node_free(ssd->dram->SSD3_buffer, (HASH_NODE *) pt);
+//                        pt = NULL;
+//
+////                        ssd->dram->buffer_free_sectors[2].free_sector =
+////                                ssd->dram->SSD3_buffer->max_buffer_sector - ssd->dram->SSD3_buffer->buffer_sector_count;
+//                    } else {
+//                        break;
+//                    }
+//                    ssd->dram->SSD3_buffer->buffer_sector_count -= sector;
+//                    ssd->dram->SSD3_buffer->temp_store_sector += sector;
+//                }
+//                // }
+//
+//                // int add_back_sector = 0;
+//                // if(ssd->dram->SSD3_buffer->temp_store_sector !=0 ){
+//                //     if(sector > ssd->dram->SSD3_buffer->temp_store_sector){
+//                //         add_back_sector = sector - ssd->dram->SSD3_buffer->temp_store_sector;
+//                //         ssd->dram->SSD3_buffer->backup_sector_count -= ssd->dram->SSD3_buffer->temp_store_sector;
+//                //         ssd->dram->SSD3_buffer->temp_store_sector = 0;
+//                //         ssd->dram->SSD3_buffer->backup_capacity += add_back_sector;
+//                //     }else{
+//                //         ssd->dram->SSD3_buffer->temp_store_sector -= sector;
+//                //         ssd->dram->SSD3_buffer->backup_sector_count -= sector;
+//                //     }
+//                // }else{
+//                //     ssd->dram->SSD3_buffer->backup_capacity += sector;
+//                // }
+//                // ssd->dram->SSD3_buffer->buffer_sector_count -= sector;
+//                // ssd->dram->SSD3_buffer->temp_store_sector += sector;
+//            }
+//
+////            }
+//            break;
+//
+//        case 3:
+////            proportion = (double)ssd->dram->SSD4_buffer->backup_capacity / ssd->dram->SSD4_buffer->current_max_sector;
+////            if(proportion <= 0.1) {
+//            // pop_before = ssd->dram->SSD4_buffer->buffer_sector_count;
+//            free_sector = ssd->dram->SSD4_buffer->max_buffer_sector - ssd->dram->SSD4_buffer->buffer_sector_count;
+//            if(ssd->channel_head[3].corwded_count != 0){
+//                crowded_count = 1 << (ssd->channel_head[3].corwded_count -1);
+//            }
+//            pop_sector = pop_sector * crowded_count;
+//            if(pop_sector > upper_limit){
+//                pop_sector = upper_limit;
+//            }
+//            if(ssd->channel_head[3].current_limit != ssd->window_count){
+//                if(ssd->channel_head[3].corwded_count == 1){
+//                    ssd->dram->SSD4_buffer->temp_store_sector = ssd->dram->SSD4_buffer->temp_store_sector/2;
+//                }
+//                ssd->channel_head[3].current_limit = ssd->window_count;
+//            }
+//            // if(ssd->channel_head[3].current_limit != ssd->channel_head[3].corwded_count){
+//            //     ssd->dram->SSD4_buffer->temp_store_sector = 0;
+//            // }
+//            extra_temp_sector = pop_sector - (ssd->dram->SSD4_buffer->backup_sector_count - ssd->dram->SSD4_buffer->temp_store_sector);
+//            // if (ssd->dram->SSD4_buffer->extra_buffer > 0)
+//            if(ssd->dram->SSD4_buffer->temp_store_sector < pop_sector){
+//                // totoal_pop_sector += pop_sector;
+//                // while(pop_sector > 0)
+//                // {
+//                for(int i = 0;i < 1;i++)
+//                {
+//                    if (ssd->dram->SSD4_buffer->buffer_tail != NULL) {
+//                        sub_req = NULL;
+//                        pop_sub = ssd->dram->SSD4_buffer->buffer_tail->sub;
+//                        sub_req_state = ssd->dram->SSD4_buffer->buffer_tail->stored;
+//                        sub_req_size = size(ssd->dram->SSD4_buffer->buffer_tail->stored);
+//                        sub_req_lpn = ssd->dram->SSD4_buffer->buffer_tail->group;
+//                        sub_req_first = ssd->dram->SSD4_buffer->buffer_tail->first_write;
+//                        pop_sub->pop_patch = -2;
+//                        pop_sub->req = NULL;
+//                        pop_sub->next_subs = NULL;
+//                        if (sub_req_first) {
+//                            active_pop_add_sub2channel(ssd, pop_sub, req, sub_req_lpn, sub_req_state, sub_req_size);
+//                        } else {
+//                            ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].allChange++;
+//                            if (ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].allChange == 1) {
+//                                ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].changeState = sub_req_state;
+//                            } else {
+//                                ssd->trip2Page[ssd->page2Trip[sub_req_lpn]].changeState |= sub_req_state;
+//                            }
+//
+//                            active_pop_add_sub2channel(ssd, pop_sub, req, sub_req_lpn, sub_req_state, sub_req_size);
+//                        }
+//
+//                        // if(ssd->dram->SSD4_buffer->extra_buffer > 0){
+//                        //     if(size(sub_req_state) <= ssd->dram->SSD4_buffer->extra_buffer){
+//                        //         ssd->dram->SSD4_buffer->backup_sector_count -= size(sub_req_state);
+//                        //         ssd->dram->SSD4_buffer->extra_buffer -= size(sub_req_state);
+//                        //     }else{
+//                        //         unsigned int pop_sector = 0;
+//                        //         ssd->dram->SSD4_buffer->backup_sector_count -= ssd->dram->SSD4_buffer->extra_buffer;
+//                        //         pop_sector = size(sub_req_state) - ssd->dram->SSD4_buffer->extra_buffer;
+//                        //         ssd->dram->SSD4_buffer->buffer_sector_count =
+//                        //                 ssd->dram->SSD4_buffer->buffer_sector_count - pop_sector;
+//                        //         ssd->dram->SSD4_buffer->extra_buffer = 0;
+//                        //     }
+//                        // }
+//
+//                        //    ssd->dram->SSD4_buffer->buffer_sector_count =
+//                        //            ssd->dram->SSD4_buffer->buffer_sector_count - sub_req_size;
+//
+//
+//
+//                        // pop_sector -= sub_req_size;
+//                        pt = ssd->dram->SSD4_buffer->buffer_tail;
+//
+//                        hash_del(ssd, ssd->dram->SSD4_buffer, (HASH_NODE *) pt, pop_sub->raidNUM);
+//                        if (ssd->dram->SSD4_buffer->buffer_head->LRU_link_next == NULL) {
+//                            ssd->dram->SSD4_buffer->buffer_head = NULL;
+//                            ssd->dram->SSD4_buffer->buffer_tail = NULL;
+//                        } else {
+//                            ssd->dram->SSD4_buffer->buffer_tail = ssd->dram->SSD4_buffer->buffer_tail->LRU_link_pre;
+//                            ssd->dram->SSD4_buffer->buffer_tail->LRU_link_next = NULL;
+//                        }
+//                        pt->LRU_link_next = NULL;
+//                        pt->LRU_link_pre = NULL;
+//
+//                        hash_node_free(ssd->dram->SSD4_buffer, (HASH_NODE *) pt);
+//                        pt = NULL;
+//
+////                        ssd->dram->buffer_free_sectors[3].free_sector =
+////                                ssd->dram->SSD4_buffer->max_buffer_sector - ssd->dram->SSD4_buffer->buffer_sector_count;
+//                    } else {
+//                        break;
+//                    }
+//                    ssd->dram->SSD4_buffer->buffer_sector_count -= sector;
+//                    ssd->dram->SSD4_buffer->temp_store_sector += sector;
+//                }
+//                // }
+//                // int add_back_sector = 0;
+//                // if(ssd->dram->SSD4_buffer->temp_store_sector !=0 ){
+//                //     if(sector > ssd->dram->SSD4_buffer->temp_store_sector){
+//                //         add_back_sector = sector - ssd->dram->SSD4_buffer->temp_store_sector;
+//                //         ssd->dram->SSD4_buffer->backup_sector_count -= ssd->dram->SSD4_buffer->temp_store_sector;
+//                //         ssd->dram->SSD4_buffer->temp_store_sector = 0;
+//                //         ssd->dram->SSD4_buffer->backup_capacity += add_back_sector;
+//                //     }else{
+//                //         ssd->dram->SSD4_buffer->temp_store_sector -= sector;
+//                //         ssd->dram->SSD4_buffer->backup_sector_count -= sector;
+//                //     }
+//                // }else{
+//                //     ssd->dram->SSD4_buffer->backup_capacity += sector;
+//                // }
+//                // ssd->dram->SSD4_buffer->buffer_sector_count -= sector;
+//                // ssd->dram->SSD4_buffer->temp_store_sector += sector;
+//            }
+////            }
+//            break;
+//        default:
+//            printf("active pop failure!\n");
+//            break;
+//    }
+//}
+
 struct sub_request * copy_sub_request(struct sub_request * sub){
     struct sub_request * copy_sub;
     if(sub != NULL){
@@ -2366,70 +2831,39 @@ void update_process_time(struct ssd_info *ssd,struct sub_request *sub){
 
 void update_backup_sub(struct ssd_info *ssd,struct sub_request *sub){
     struct sub_request *pre = sub->next_backup_sub;
+    struct sub_request *temp = NULL;
     while(pre != NULL){
         pre->begin_time = sub->begin_time;
         pre->complete_time = sub->complete_time;
         pre->current_state = sub->current_state;
         pre->next_state = sub->next_state;
         pre->predict_time = sub->predict_time;
-        if(pre->complete_time > pre->req->last_sub_complete_time){
-            pre->req->last_sub_complete_time = pre->complete_time;
+        if(pre->backup_sub != NULL){    //有备份才触发
+            pre->backup_sub->waiting_processing_sub_count--;
+            if(pre->backup_sub->waiting_processing_sub_count == 0){
+                struct sub_request *last_sub = pre->backup_sub;
+                ssd->save_sub_count++;
+                ssd->save_time += pre->complete_time-last_sub->complete_time;
+                //写下去之后就删除备份
+                del_last_sub_from_buffer(ssd,last_sub->first,last_sub->backup_store_id,last_sub);
+                del_last_sub_from_buffer(ssd,last_sub->second,last_sub->backup_store_id,last_sub);
+            }
+            temp = pre;
+            free(temp);
         }
-//        if(pre->backup_sub != NULL){
-//            pre->backup_sub->waiting_processing_sub_count--;
-//            if(pre->backup_sub->waiting_processing_sub_count == 0){
-//                struct sub_request *last_sub = pre->backup_sub;
-//                del_last_sub_from_buffer(ssd,last_sub->first,last_sub->sub_id,last_sub);
-//                del_last_sub_from_buffer(ssd,last_sub->second,last_sub->sub_id,last_sub);
-//            }
-//        }
         if(pre->req != NULL){
+            if(pre->complete_time > pre->req->last_sub_complete_time){
+                pre->req->last_sub_complete_time = pre->complete_time;
+            }
             pre->req->backup_sub_count--;
             int complete_sub_count = pre->req->backup_sub_total_count-pre->req->backup_sub_count;
             int waiting_process_sub = del_completed_crowded_sub(pre->req,complete_sub_count);
             if(waiting_process_sub != 0){
                 pre->req->all -= waiting_process_sub;
                 pre->req->now -= waiting_process_sub;
-//                if(pre->req->all == 1){
-//                    struct sub_request *current_sub = pre->req->subs;
-//                    struct sub_request *last_sub = NULL,*pre_sub = NULL;
-//                    int flag = 0;
-//                    while(current_sub != NULL){
-//                        if(current_sub->complete_time == 0){
-//                            last_sub = current_sub;
-//                        }
-//                        current_sub = current_sub->next_subs;
-//                    }
-//                    if(last_sub == NULL){
-//                        abort();
-//                    }
-//                    if(last_sub->backup_flag == 1){
-//                        last_sub = last_sub->prototype_sub;
-//                        flag = 1;
-//                    }
-//                    if(start_patch_copy(ssd,last_sub,last_sub->location->channel) == true){
-//                        current_sub = pre->req->subs;
-//                        if(flag == 1){
-//                            while(current_sub != NULL){
-//                                pre_sub = current_sub->next_subs;
-//                                if(current_sub->complete_time == 0 && current_sub->backup_sub == 1){
-//                                    del_sub_from_request(ssd,current_sub->req,current_sub);
-//                                }
-//                                current_sub = pre_sub;
-//                            }
-//                        }else{
-//                            del_sub_from_request(ssd,last_sub->req,last_sub);
-//                        }
-//                        last_sub->new_write_last_sub = 1;
-//                    }
-//
-//                }
                 if(pre->req->all < 0){
                     abort();
                 }
-//                pre->req->all++;
-//                pre->req->now++;
-//                del_sub_from_request(ssd,pre->req,pre);
             }
         }
         pre = pre->next_backup_sub;
@@ -2465,108 +2899,6 @@ void update_patch_info(struct ssd_info * ssd,int patchID){
         ssd->stripe_patchs[patchID].last_sub_id = -1;
         ssd->complete_patch++;
 
-    }
-}
-
-bool is_enough_for_last_sub_to_buffer(struct ssd_info *ssd,int ssd_buffer_num,struct sub_request *last_sub){
-    unsigned int free_sector = 0;
-    unsigned int sector_count = 0;
-    double proportion = 0;
-    switch(ssd_buffer_num){
-        case 0:
-//            proportion = (double)ssd->dram->SSD1_buffer->backup_capacity / ssd->dram->SSD1_buffer->max_buffer_sector;
-//            if(proportion <= 0.1){
-//                free_sector = ssd->dram->SSD1_buffer->max_buffer_sector - ssd->dram->SSD1_buffer->buffer_sector_count;
-                free_sector = ssd->dram->SSD1_buffer->backup_capacity - ssd->dram->SSD1_buffer->backup_sector_count;
-                if(ssd->dram->SSD1_buffer->backup_sector_count > ssd->max_ssd1){
-                    ssd->max_ssd1 = ssd->dram->SSD1_buffer->backup_sector_count;
-                }
-                sector_count = size(last_sub->state);
-                if(free_sector >= sector_count){
-                    return true;
-                }else{
-//                    free_sector = ssd->dram->SSD1_buffer->max_buffer_sector - ssd->dram->SSD1_buffer->buffer_sector_count;
-//                    if(free_sector >= sector_count && ssd->dram->SSD1_buffer->additional_capacity <= ssd->dram->SSD1_buffer->backup_capacity){
-//                        return true;
-//                    }else{
-                        return false;
-//                    }
-                }
-//            }else{
-//                ssd->ssd2_count++;
-//                return false;
-//            }
-        case 1:
-//            proportion = (double)ssd->dram->SSD2_buffer->backup_capacity / ssd->dram->SSD2_buffer->max_buffer_sector;
-//            if(proportion <= 0.1){
-//                    free_sector = ssd->dram->SSD2_buffer->max_buffer_sector - ssd->dram->SSD2_buffer->buffer_sector_count;
-                    free_sector = ssd->dram->SSD2_buffer->backup_capacity - ssd->dram->SSD2_buffer->backup_sector_count;
-                    if(ssd->dram->SSD2_buffer->backup_sector_count > ssd->max_ssd2){
-                        ssd->max_ssd2 = ssd->dram->SSD2_buffer->backup_sector_count;
-                    }
-                    sector_count = size(last_sub->state);
-                    if(free_sector >= sector_count){
-                        return true;
-                    }else{
-//                        free_sector = ssd->dram->SSD2_buffer->max_buffer_sector - ssd->dram->SSD2_buffer->buffer_sector_count;
-//                        if(free_sector >= sector_count && ssd->dram->SSD2_buffer->additional_capacity <= ssd->dram->SSD2_buffer->backup_capacity){
-//                            return true;
-//                        }else{
-                            return false;
-//                        }
-                    }
-//            }else{
-//                ssd->ssd2_count++;
-//                return false;
-//            }
-        case 2:
-//            proportion = (double)ssd->dram->SSD3_buffer->backup_capacity / ssd->dram->SSD3_buffer->max_buffer_sector;
-//            if(proportion <= 0.1){
-//                    free_sector = ssd->dram->SSD3_buffer->max_buffer_sector - ssd->dram->SSD3_buffer->buffer_sector_count;
-                    free_sector = ssd->dram->SSD3_buffer->backup_capacity - ssd->dram->SSD3_buffer->backup_sector_count;
-                    if(ssd->dram->SSD3_buffer->backup_sector_count > ssd->max_ssd3){
-                        ssd->max_ssd3 = ssd->dram->SSD3_buffer->backup_sector_count;
-                    }
-                    sector_count = size(last_sub->state);
-                    if(free_sector >= sector_count){
-                        return true;
-                    }else{
-//                        free_sector = ssd->dram->SSD3_buffer->max_buffer_sector - ssd->dram->SSD3_buffer->buffer_sector_count;
-//                        if(free_sector >= sector_count && ssd->dram->SSD3_buffer->additional_capacity <= ssd->dram->SSD3_buffer->backup_capacity){
-//                            return true;
-//                        }else{
-                            return false;
-//                        }
-                    }
-//            }else{
-//                ssd->ssd2_count++;
-//                return false;
-//            }
-        case 3:
-//            proportion = (double)ssd->dram->SSD4_buffer->backup_capacity / ssd->dram->SSD4_buffer->max_buffer_sector;
-//            if(proportion <= 0.1){
-//                    free_sector = ssd->dram->SSD4_buffer->max_buffer_sector - ssd->dram->SSD4_buffer->buffer_sector_count;
-                    free_sector = ssd->dram->SSD4_buffer->backup_capacity - ssd->dram->SSD4_buffer->backup_sector_count;
-                    if(ssd->dram->SSD4_buffer->backup_sector_count > ssd->max_ssd4){
-                        ssd->max_ssd4 = ssd->dram->SSD4_buffer->backup_sector_count;
-                    }
-                    sector_count = size(last_sub->state);
-                    if(free_sector >= sector_count){
-                        return true;
-                    }else{
-//                        free_sector = ssd->dram->SSD4_buffer->max_buffer_sector - ssd->dram->SSD4_buffer->buffer_sector_count;
-//                        if(free_sector >= sector_count && ssd->dram->SSD4_buffer->additional_capacity <= ssd->dram->SSD4_buffer->backup_capacity){
-//                            return true;
-//                        }else{
-                            return false;
-//                        }
-                    }
-//            }else{
-//                ssd->ssd2_count++;
-//                return false;
-//            }
-        default:
-            return false;
     }
 }
 
@@ -2927,6 +3259,70 @@ int findMaxHostQueuePosIndex(struct sub_request* arr[], int size) {
     return hasDuplicate ? -1 : maxIndex;
 }
 
+bool is_enough_for_last_sub_to_buffer(struct ssd_info *ssd,int ssd_buffer_num,struct sub_request *last_sub){
+    unsigned int free_sector = 0;
+    unsigned int sector_count = 0;
+    double proportion = 0;
+    switch(ssd_buffer_num){
+        case 0:
+            // free_sector = ssd->dram->SSD1_buffer->backup_capacity - ssd->dram->SSD1_buffer->backup_sector_count;
+            free_sector = ssd->dram->SSD1_buffer->max_buffer_sector - ssd->dram->SSD1_buffer->buffer_sector_count;
+            if(ssd->dram->SSD1_buffer->backup_sector_count > ssd->max_ssd1){
+                ssd->max_ssd1 = ssd->dram->SSD1_buffer->backup_sector_count;
+            }
+            sector_count = size(last_sub->state);
+            if(free_sector >= sector_count){
+                return true;
+            }else{
+                return false;
+            }
+        case 1:
+            // free_sector = ssd->dram->SSD2_buffer->backup_capacity - ssd->dram->SSD2_buffer->backup_sector_count;
+            free_sector = ssd->dram->SSD2_buffer->max_buffer_sector - ssd->dram->SSD2_buffer->buffer_sector_count;
+            if(ssd->dram->SSD2_buffer->backup_sector_count > ssd->max_ssd2){
+                ssd->max_ssd2 = ssd->dram->SSD2_buffer->backup_sector_count;
+            }
+            sector_count = size(last_sub->state);
+            if(free_sector >= sector_count){
+                return true;
+            }else{
+                return false;
+            }
+        case 2:
+            // free_sector = ssd->dram->SSD3_buffer->backup_capacity - ssd->dram->SSD3_buffer->backup_sector_count;
+            free_sector = ssd->dram->SSD3_buffer->max_buffer_sector - ssd->dram->SSD3_buffer->buffer_sector_count;
+            if(ssd->dram->SSD3_buffer->backup_capacity > 3000 || ssd->dram->SSD3_buffer->backup_sector_count > 3000){
+                int a = 0;
+            }
+            if(ssd->dram->SSD3_buffer->backup_sector_count > ssd->max_ssd3){
+                ssd->max_ssd3 = ssd->dram->SSD3_buffer->backup_sector_count;
+            }
+            sector_count = size(last_sub->state);
+            if(free_sector >= sector_count){
+                return true;
+            }else{
+                return false;
+            }
+        case 3:
+            // free_sector = ssd->dram->SSD4_buffer->backup_capacity - ssd->dram->SSD4_buffer->backup_sector_count;
+            free_sector = ssd->dram->SSD4_buffer->max_buffer_sector - ssd->dram->SSD4_buffer->buffer_sector_count;
+            if(ssd->dram->SSD4_buffer->backup_capacity > 3000 || ssd->dram->SSD4_buffer->backup_sector_count > 3000){
+                int a = 0;
+            }
+            if(ssd->dram->SSD4_buffer->backup_sector_count > ssd->max_ssd4){
+                ssd->max_ssd4 = ssd->dram->SSD4_buffer->backup_sector_count;
+            }
+            sector_count = size(last_sub->state);
+            if(free_sector >= sector_count){
+                return true;
+            }else{
+                return false;
+            }
+        default:
+            return false;
+    }
+}
+
 struct ssd_info * insert_2_SSD1_buffer(struct ssd_info *ssd,unsigned int lpn,int state,struct sub_request *sub,struct request *req,struct sub_request * buffer_sub,int first_write,int last_sub_pop)
 {
     int write_back_count,flag=0;/*flag��ʾΪд���������ڿռ��Ƿ���ɣ�0��ʾ��Ҫ��һ���ڣ�1��ʾ�Ѿ��ڿ�*/
@@ -2967,9 +3363,10 @@ struct ssd_info * insert_2_SSD1_buffer(struct ssd_info *ssd,unsigned int lpn,int
             ssd->dram->SSD1_buffer->write_miss_hit++;
             ssd->dram->SSD1_buffer->window_write_miss++;
         }
-        // else{
-        //     ssd->dram->SSD1_buffer->parity_write_miss_hit++;
-        // }
+        else{
+            if(free_sector < sector_count)
+                ssd->dram->SSD1_buffer->window_write_miss++;
+        }
         if(free_sector>=sector_count)
         {
             ssd->dram->SSD1_buffer->write_free++;
@@ -3093,9 +3490,6 @@ struct ssd_info * insert_2_SSD1_buffer(struct ssd_info *ssd,unsigned int lpn,int
         if(buffer_sub->lpn != ssd->stripe.checkLpn){
             ssd->dram->SSD1_buffer->write_hit++;
         }
-        // else{
-            // ssd->dram->SSD1_buffer->parity_write_hit++;
-        // }
         unsigned int unHitBit = 0;
         buffer_node->read_count = 0;
         for(i=0;i<ssd->parameter->subpage_page;i++)     //handle each subpage
@@ -3331,9 +3725,10 @@ struct ssd_info * insert_2_SSD2_buffer(struct ssd_info *ssd,unsigned int lpn,int
             ssd->dram->SSD2_buffer->write_miss_hit++;
             ssd->dram->SSD2_buffer->window_write_miss++;
         }
-        // else{
-            // ssd->dram->SSD2_buffer->parity_write_hit++;
-        // }
+        else{
+            if(free_sector < sector_count)
+                ssd->dram->SSD2_buffer->window_write_miss++;
+        }
         if(free_sector>=sector_count)
         {
             ssd->dram->SSD2_buffer->write_free++;
@@ -3688,9 +4083,10 @@ struct ssd_info * insert_2_SSD3_buffer(struct ssd_info *ssd,unsigned int lpn,int
         if(buffer_sub->lpn != ssd->stripe.checkLpn){
             ssd->dram->SSD3_buffer->write_miss_hit++;
         }
-        // else{
-            // ssd->dram->SSD3_buffer->parity_write_miss_hit++;
-        // }
+        else{
+            if(free_sector < sector_count)
+                ssd->dram->SSD3_buffer->window_write_miss++;
+        }
         if(free_sector>=sector_count)
         {
             ssd->dram->SSD3_buffer->write_free++;
@@ -4047,9 +4443,10 @@ struct ssd_info * insert_2_SSD4_buffer(struct ssd_info *ssd,unsigned int lpn,int
             ssd->dram->SSD4_buffer->write_miss_hit++;
             ssd->dram->SSD4_buffer->window_write_miss++;
         }
-        // else{
-            // ssd->dram->SSD4_buffer->parity_write_miss_hit++;
-        // }
+        else{
+            if(free_sector < sector_count)
+                ssd->dram->SSD4_buffer->window_write_miss++;
+        }
         if(free_sector>=sector_count)
         {
             ssd->dram->SSD4_buffer->write_free++;
@@ -4556,10 +4953,14 @@ void allocate_space(struct ssd_info *ssd,int min_ssd){
 void start_backup(struct ssd_info *ssd,int first_ssd,int second_ssd,struct sub_request *sub){
     int buffer_free_capacity[4];
     struct sub_request *backup_sub1, *backup_sub2;
-    // ssd->ssd1_count++;
+    ssd->ssd1_count++;
     backup_sub1 = copy_sub_request(sub);
     backup_sub2  = copy_sub_request(sub);
+    backup_sub1->backup_store_id = ssd->backup_store_id++;
+    backup_sub2->backup_store_id = backup_sub1->backup_store_id;
     sub->backup_sub = backup_sub1;
+    backup_sub1->complete_time = ssd->current_time;
+    sub->backup_store_id = backup_sub1->backup_store_id;
     backup_sub1->first = first_ssd;
     backup_sub1->second = second_ssd;
     if(sub->new_write == 1){
@@ -4575,7 +4976,6 @@ void start_backup(struct ssd_info *ssd,int first_ssd,int second_ssd,struct sub_r
         ssd->stripe_patchs[sub->patch].last_sub_id = sub->sub_id;
         sub->update_flag = 1;
         ssd->stripe_patchs[sub->patch].last_sub = sub;
-        ssd->update_sector += size(sub->state);
     }
 
 //    buffer_free_capacity[0] = ssd->dram->SSD1_buffer->backup_sector_count;
@@ -4653,7 +5053,7 @@ int64_t predict_complete_time(struct ssd_info *ssd,struct sub_request *sub){
     }
 }
 
-bool start_patch_copy(struct ssd_info *ssd,struct sub_request *sub,int current_channel){
+bool start_patch_copy(struct ssd_info *ssd,struct sub_request *sub,int current_channel,struct request *req){
     struct sub_request *backup_sub1, *backup_sub2;
     bool enough1 = false;
     bool enough2 = false;
@@ -4662,63 +5062,44 @@ bool start_patch_copy(struct ssd_info *ssd,struct sub_request *sub,int current_c
     int second_use_flag = 0;
     int first_ssd = -1,second_ssd = -1;
     struct MinTwoIndices free_buffer = find_Two_Free_Buffer(ssd,STRIPENUM,-1);
-//    struct MinTwoIndices free_buffer_temp = find_Free_Buffer(ssd,STRIPENUM,-1);
-    enough1 = is_enough_for_last_sub_to_buffer(ssd,free_buffer.first,sub);
-    if(enough1){
-        first_ssd = free_buffer.first;
-        first_use_flag = 1;
+    //备份数据
+    switch (ssd->adjust_SSD1) {
+        case 0:
+            if(ssd->dram->SSD1_buffer->req_size != 0){
+                flag = 1;
+                ssd->dram->SSD1_buffer->req_size--;
+            }
+            break;
+        case 1:
+            if(ssd->dram->SSD2_buffer->req_size != 0){
+                flag = 1;
+                ssd->dram->SSD2_buffer->req_size--;
+            }
+            break;
+        case 2:
+            if(ssd->dram->SSD3_buffer->req_size != 0){
+                flag = 1;
+                ssd->dram->SSD3_buffer->req_size--;
+            }
+            break;
+        case 3:
+            if(ssd->dram->SSD4_buffer->req_size != 0){
+                flag = 1;
+                ssd->dram->SSD4_buffer->req_size--;
+            }
+            break;
+        default:
+            abort();
+            break;
     }
-//    else{
-//        enough1 = is_enough_for_last_sub(ssd,free_buffer_temp.first,sub);
-//        if(enough1){
-//            first_ssd = free_buffer_temp.first;
-//            second_use_flag = 1;
-//            flag = 1;
-//        }
-//    }
-
-    enough2 = is_enough_for_last_sub_to_buffer(ssd,free_buffer.second,sub);
-    if(enough2){
-        second_ssd = free_buffer.second;
-    }
-//    if(enough1){
-//        if(first_ssd != free_buffer.second){
-//            enough2 = is_enough_for_last_sub_to_buffer(ssd,free_buffer.second,sub);
-//            if(enough2){
-//                second_ssd = free_buffer.second;
-//            }
-//        }
-//        if(enough2 == false && first_ssd != free_buffer_temp.second){
-//            enough2 = is_enough_for_last_sub(ssd,free_buffer_temp.second,sub);
-//            if(enough2){
-//                second_ssd = free_buffer_temp.second;
-//            }
-//        }
-//    }
-//    if(enough2){
-//        second_ssd = free_buffer.second;
-//    }else{
-//        if(flag == 0){
-//            enough2 = is_enough_for_last_sub(ssd,free_buffer_temp.first,sub);
-//            if(enough2){
-//                second_ssd = free_buffer_temp.first;
-//            }
-//        }else{
-//            enough2 = is_enough_for_last_sub(ssd,free_buffer_temp.second,sub);
-//            if(enough2){
-//                second_ssd = free_buffer_temp.second;
-//            }
-//        }
-//    }
-//    if(sub->new_write == 1){
-//        if(enough1 == false || enough2 == false){
-//            add_crowded_last_sub(ssd,sub);
-//            sub->waiting_process_flag = 1;
-//        }
-//    }
-    if(enough1 && enough2){
-        start_backup(ssd,first_ssd,second_ssd,sub);
+    enough1 = is_enough_for_last_sub_to_buffer(ssd,ssd->adjust_SSD2,sub);
+    enough2 = is_enough_for_last_sub_to_buffer(ssd, ssd->adjust_SSD3, sub);
+    if(flag == 1){
+        start_backup(ssd,ssd->adjust_SSD2,ssd->adjust_SSD3, sub);
         return true;
+    }else {
+        //调整完成,可以重新开始调整
+        ssd->adjust_info = 0;
     }
     return false;
 }
@@ -4867,34 +5248,18 @@ void blocked_sub_of_ssd(struct ssd_info *ssd,int ssd_id){
 }
 
 void count_waiting_sub_in_ssd(struct ssd_info *ssd){
-    struct sub_request * channel1_head = ssd->channel_head[0].subs_w_head;
-    struct sub_request * channel2_head = ssd->channel_head[1].subs_w_head;
-    struct sub_request * channel3_head = ssd->channel_head[2].subs_w_head;
-    struct sub_request * channel4_head = ssd->channel_head[3].subs_w_head;
     // struct sub_request * channel1_read_head = ssd->channel_head[0].subs_r_head;
     // struct sub_request * channel2_read_head = ssd->channel_head[1].subs_r_head;
     // struct sub_request * channel3_read_head = ssd->channel_head[2].subs_r_head;
     // struct sub_request * channel4_read_head = ssd->channel_head[3].subs_r_head;
-    int channel1_blocked_sub = 0;
-    int channel2_blocked_sub = 0;
-    int channel3_blocked_sub = 0;
-    int channel4_blocked_sub = 0;
+    unsigned int le[8] = {0,0,0,0,0,0,0,0};
 
-    while(channel1_head != NULL){
-        channel1_head = channel1_head->next_node;
-        channel1_blocked_sub++;
-    }
-    while(channel2_head != NULL){
-        channel2_head = channel2_head->next_node;
-        channel2_blocked_sub++;
-    }
-    while(channel3_head != NULL){
-        channel3_head = channel3_head->next_node;
-        channel3_blocked_sub++;
-    }
-    while(channel4_head != NULL){
-        channel4_head = channel4_head->next_node;
-        channel4_blocked_sub++;
+    for(int i=0; i<ssd->parameter->channel_number; i++){
+        struct sub_request * w_iter = ssd->channel_head[i].subs_w_head;
+        while(w_iter != NULL){
+            w_iter = w_iter->next_node;
+            le[i]++;
+        }
     }
     ////////////////////read///////////////////
     // while(channel1_read_head != NULL){
@@ -4914,14 +5279,11 @@ void count_waiting_sub_in_ssd(struct ssd_info *ssd){
     //     channel4_blocked_sub++;
     // }
 
-    channel1_blocked_sub++;
-    channel2_blocked_sub++;
-    channel3_blocked_sub++;
-    channel4_blocked_sub++;
-    ssd->dram->SSD1_buffer->Blocked_Count += channel1_blocked_sub;
-    ssd->dram->SSD2_buffer->Blocked_Count += channel2_blocked_sub;
-    ssd->dram->SSD3_buffer->Blocked_Count += channel3_blocked_sub;
-    ssd->dram->SSD4_buffer->Blocked_Count += channel4_blocked_sub;
+
+    ssd->dram->SSD1_buffer->Blocked_Count += le[0]+le[4];
+    ssd->dram->SSD2_buffer->Blocked_Count += le[1]+le[5];
+    ssd->dram->SSD3_buffer->Blocked_Count += le[2]+le[6];
+    ssd->dram->SSD4_buffer->Blocked_Count += le[3]+le[7];
     ssd->dram->SSD1_buffer->total_blocked_count += ssd->dram->SSD1_buffer->Blocked_Count;
     ssd->dram->SSD2_buffer->total_blocked_count += ssd->dram->SSD2_buffer->Blocked_Count;
     ssd->dram->SSD3_buffer->total_blocked_count += ssd->dram->SSD3_buffer->Blocked_Count;
@@ -4936,7 +5298,7 @@ void trans_new_sub_to_buffer(struct ssd_info *ssd,int patchID) {;
     for(int i = 0; i < STRIPENUM; i++) {
         if (ssd->stripe_patchs[patchID].change_sub[i] != NULL) {
             sub = ssd->stripe_patchs[patchID].change_sub[i];
-            int ssd_id = sub->location->channel;
+            int ssd_id = sub->location->channel % 4;
             insert_buffer(ssd, sub->location->channel, sub->lpn, sub->state, NULL, sub->req, sub, 1, 0);
             if (sub->pop_sub == NULL) {
                 sub->new_write_last_sub = 0;
@@ -4977,7 +5339,7 @@ void trans_sub_from_host_to_buffer(struct ssd_info *ssd,int patchID) {;
     for(int i = 0; i < STRIPENUM; i++) {
         if (ssd->stripe_patchs[patchID].change_sub[i] != NULL) {
             sub = ssd->stripe_patchs[patchID].change_sub[i];
-            int ssd_id = sub->location->channel;
+            int ssd_id = sub->location->channel % 4;
             insert_buffer(ssd, sub->location->channel, sub->lpn, sub->state, NULL, sub->req, sub, 0, 0);
             sub->first_write = 0;
             if (sub->pop_sub == NULL) {
@@ -5028,6 +5390,35 @@ void trans_sub_from_host_to_buffer(struct ssd_info *ssd,int patchID) {;
     }
 }
 
+//计算预测的准确率
+double predict_hit_rate(struct ssd_info *ssd, int sub_ssd, double cache_size) {
+    if(sub_ssd<0 || sub_ssd >7)
+    {
+        printf("Error sub_ssd!");
+        abort();
+    }
+    sub_ssd = sub_ssd % 4;
+    switch(sub_ssd){
+        case 0:
+            return 1.0 - exp(ssd->dram->SSD1_buffer->k * pow(cache_size, ssd->dram->SSD1_buffer->c));
+            break;
+        case 1:
+            return 1.0 - exp(ssd->dram->SSD2_buffer->k * pow(cache_size, ssd->dram->SSD2_buffer->c));
+            break;
+        case 2:
+            return 1.0 - exp(ssd->dram->SSD3_buffer->k * pow(cache_size, ssd->dram->SSD3_buffer->c));
+            break;
+        case 3:
+            return 1.0 - exp(ssd->dram->SSD4_buffer->k * pow(cache_size, ssd->dram->SSD4_buffer->c));
+            break;
+        default:
+            printf("ssd_buffer do not match!");
+            abort();
+            break;
+    }
+
+}
+
 //收集数据的函数
 void record_cr(struct ssd_info *ssd, int record_size){
     //重新开始统计, 虚拟缓存命中率以及请求到达时间lamdba
@@ -5039,6 +5430,7 @@ void record_cr(struct ssd_info *ssd, int record_size){
             if(ssd->window_record == 0 && ssd->circle_times == 0){
                 //clear the features for new window collect
                 for (int iter = 0; iter < 16; iter++) {
+                    ssd->dram_file = fopen("./result/dram_ratio.csv", "w");
                     ssd->dram->SSD1_buffer->dram_hit[iter] = 0;
                     ssd->dram->SSD1_buffer->window_write_miss = 0;
                     ssd->dram->SSD2_buffer->dram_hit[iter] = 0;
@@ -5154,6 +5546,93 @@ void record_lambda(struct ssd_info *ssd, int sub_ssd, struct sub_request *buffer
         ssd->dram->SSD4_buffer->lambda = (double) ssd->dram->SSD4_buffer->num_req /
                                          (ssd->dram->SSD4_buffer->max_t - ssd->dram->SSD4_buffer->min_t) /
                                          (1e-6);
+    }
+}
+
+double cal_I(struct ssd_info *ssd, int sub_ssd){
+    double hitR = 0.0, miu = 0.0, ro = 0.0;
+    switch(sub_ssd) {
+        case 0:
+            hitR = predict_hit_rate(ssd, 0, ssd->dram->SSD1_buffer->size);
+            miu = 1.0 / (hitR * 0.001 + (1-hitR) * 0.7);
+            ro = ssd->dram->SSD1_buffer->lambda / miu;
+            return (ro * ro) / 2.0 * (1.0 - ro) + ro;
+            break;
+        case 1:
+            hitR = predict_hit_rate(ssd, 1, ssd->dram->SSD2_buffer->size);
+            miu = 1 / ((1 - hitR) * 0.7 + hitR * 0.001);
+            ro = ssd->dram->SSD2_buffer->lambda / miu;
+            return (ro * ro) / 2.0 * (1.0 - ro) + ro;
+            break;
+        case 2:
+            hitR = predict_hit_rate(ssd, 2, ssd->dram->SSD3_buffer->size);
+            miu = 1 / ((1 - hitR) * 0.7 + hitR * 0.001);
+            ro = ssd->dram->SSD3_buffer->lambda / miu;
+            return (ro * ro) / 2.0 * (1.0 - ro) + ro;
+            break;
+        case 3:
+            hitR = predict_hit_rate(ssd, 3, ssd->dram->SSD4_buffer->size);
+            miu = 1 / ((1 - hitR) * 0.7 + hitR * 0.001);
+            ro = ssd->dram->SSD4_buffer->lambda / miu;
+            return (ro * ro) / 2.0 * (1.0 - ro) + ro;
+            break;
+        default:
+            printf("ssd_buffer do not match!");
+            abort();
+            break;
+    }
+}
+
+int adjust_c(struct ssd_info *ssd, const char *filename){
+    double I[4] = {0, 0, 0, 0};
+    //input I metric
+    FILE *fp = fopen(filename, "w");
+    for(int i=0; i<4; i++){
+        I[i] = cal_I(ssd, i);
+        if (!fp) {
+            printf("错误: 无法打开文件 %s\n", filename);
+        }
+        switch(i){
+            case 0:
+                fprintf(fp, "%lf, %lf, %lf, %lf, %lf\n", I[i], ssd->dram->SSD1_buffer->k, ssd->dram->SSD1_buffer->c, ssd->dram->SSD1_buffer->lambda, ssd->dram->SSD1_buffer->size);
+                break;
+            case 1:
+                fprintf(fp, "%lf, %lf, %lf, %lf, %lf\n", I[i], ssd->dram->SSD2_buffer->k, ssd->dram->SSD2_buffer->c, ssd->dram->SSD2_buffer->lambda, ssd->dram->SSD2_buffer->size);
+                break;
+            case 2:
+                fprintf(fp, "%lf, %lf, %lf, %lf, %lf\n", I[i], ssd->dram->SSD3_buffer->k, ssd->dram->SSD3_buffer->c, ssd->dram->SSD3_buffer->lambda, ssd->dram->SSD3_buffer->size);
+                break;
+            case 3:
+                fprintf(fp, "%lf, %lf, %lf, %lf, %lf\n", I[i], ssd->dram->SSD4_buffer->k, ssd->dram->SSD4_buffer->c, ssd->dram->SSD4_buffer->lambda, ssd->dram->SSD4_buffer->size);
+                break;
+            default:
+                abort();
+                break;
+        }
+    }
+    fclose(fp);
+    double maxI = 0.0, min1I= I[0], min2I = I[0];
+    //判断是否可以开始调整 top1 and last2
+    for(int i=0; i<4; i++){
+        //max
+        if(maxI < I[i]){
+            maxI = I[i];
+        }
+        //倒数第二小
+        if (I[i] != min1I) {
+            if (I[i] < min1I) {
+                min2I = min1I;
+                min1I = I[i];
+            } else if(I[i] < min2I && I[i] != min1I) {
+                min2I = I[i];
+            }
+        }
+    }
+    double flag = min2I / maxI;
+    if(flag < 0.9){ //加上时间窗口判断
+        return 0;
+    }else{
+        return 1;
     }
 }
 
@@ -5292,6 +5771,71 @@ void parse_simple_json(struct ssd_info *ssd, const char *filename) {
 
 }
 
+int read_cache_size_from_json(struct ssd_info *ssd, const char *filename)
+{
+    FILE *fp = fopen(filename, "r");
+    if (!fp) {
+        perror("fopen");
+        return -1;
+    }
+
+    /* 读取整个文件 */
+    fseek(fp, 0, SEEK_END);
+    long len = ftell(fp);
+    rewind(fp);
+
+    char *buf = (char *)malloc(len + 1);
+    if (!buf) {
+        fclose(fp);
+        return -1;
+    }
+
+    fread(buf, 1, len, fp);
+    buf[len] = '\0';
+    fclose(fp);
+
+    for (int i = 0; i < 4; i++) {
+        char ssd_key[8];
+        snprintf(ssd_key, sizeof(ssd_key), "\"SSD%d\"", i + 1);
+
+        char *ssd_pos = strstr(buf, ssd_key);
+        if (!ssd_pos) goto error;
+
+        char *cache_pos = strstr(ssd_pos, "\"cache_size\"");
+        if (!cache_pos) goto error;
+
+        switch (i) {
+            case 0:
+                if (sscanf(cache_pos, "\"cache_size\"%*[^0-9.-]%lf", &ssd->dram->SSD1_buffer->adjust_r) != 1)
+                    goto error;
+                break;
+            case 1:
+                if (sscanf(cache_pos, "\"cache_size\"%*[^0-9.-]%lf", &ssd->dram->SSD2_buffer->adjust_r) != 1)
+                    goto error;
+                break;
+            case 2:
+                if (sscanf(cache_pos, "\"cache_size\"%*[^0-9.-]%lf", &ssd->dram->SSD3_buffer->adjust_r) != 1)
+                    goto error;
+                break;
+            case 3:
+                if (sscanf(cache_pos, "\"cache_size\"%*[^0-9.-]%lf", &ssd->dram->SSD4_buffer->adjust_r) != 1)
+                    goto error;
+                break;
+            default:
+                abort();
+                break;
+        }
+    }
+
+    free(buf);
+    return 0;
+
+    error:
+    free(buf);
+    fprintf(stderr, "Failed to parse cache_size from JSON\n");
+    return -1;
+}
+
 // 调用Python脚本
 int call_python_script(const char *python_script,
                        const char *input_csv,
@@ -5311,51 +5855,24 @@ int call_python_script(const char *python_script,
 
     return 1;
 }
-//计算预测的准确率
-double predict_hit_rate(struct ssd_info *ssd, int sub_ssd, int cache_size) {
-    if(sub_ssd<0 || sub_ssd >7)
-    {
-        printf("Error sub_ssd!");
-        abort();
-    }
-    sub_ssd = sub_ssd % 4;
-    switch(sub_ssd){
-        case 0:
-            return 1.0 - exp(ssd->dram->SSD1_buffer->k * pow(cache_size, ssd->dram->SSD1_buffer->c));
-            break;
-        case 1:
-            return 1.0 - exp(ssd->dram->SSD2_buffer->k * pow(cache_size, ssd->dram->SSD2_buffer->c));
-            break;
-        case 2:
-            return 1.0 - exp(ssd->dram->SSD3_buffer->k * pow(cache_size, ssd->dram->SSD3_buffer->c));
-            break;
-        case 3:
-            return 1.0 - exp(ssd->dram->SSD4_buffer->k * pow(cache_size, ssd->dram->SSD4_buffer->c));
-            break;
-        default:
-            printf("ssd_buffer do not match!");
-            abort();
-            break;
-    }
-
-}
 
 void insert_buffer(struct ssd_info *ssd,int sub_ssd,unsigned int lpn,int state,struct sub_request *sub,struct request *req,struct sub_request * buffer_sub,int first_write,int last_sub_pop)
 {
-
+    //计算每个buffer处理请求的时间==服务能力
+    int64_t  response = 0;
     if(sub_ssd<0 || sub_ssd >7)
     {
         printf("Error sub_ssd!");
         abort();
     }
-    //start input to csv
+    //start model construct
     if(ssd->circle_times >= 0) {
         record_cr(ssd, ssd->record_capacity);
         record_lambda(ssd, sub_ssd, buffer_sub);
         //执行完成最后一轮
         if(ssd->circle_times == -1){
             const char *python_script = "calculate_kc.py";
-            const char * input_csv = "./result/dram_ratio.csv";
+            const char *input_csv = "./result/dram_ratio.csv";
             const char *output_json = "./result/ssd_params.json";
             if(call_python_script(python_script, input_csv, output_json)){
                 parse_simple_json(ssd, output_json);
@@ -5365,6 +5882,82 @@ void insert_buffer(struct ssd_info *ssd,int sub_ssd,unsigned int lpn,int state,s
             }
         }
     }
+
+    if(ssd->circle_times == -2 && ssd->dram->SSD1_buffer->c != 0 && ssd->adjust_info == 0){
+        const char *I_csv = "./result/I.csv";
+        if(adjust_c(ssd, I_csv) == 0){
+            ssd->adjust_info = 1;
+            if(call_python_script("adjust_c.py", "./result/I.csv", "./result/I.json")){
+                if(read_cache_size_from_json(ssd, "./result/I.json") == 0){
+//                    int64_t ssd1_re = ssd->dram->SSD1_buffer->total_time_service_sub / ssd->dram->SSD1_buffer->total_sub_count;
+//                    int64_t ssd2_re = ssd->dram->SSD2_buffer->total_time_service_sub / ssd->dram->SSD2_buffer->total_sub_count;
+//                    int64_t ssd3_re = ssd->dram->SSD3_buffer->total_time_service_sub / ssd->dram->SSD3_buffer->total_sub_count;
+//                    int64_t ssd4_re = ssd->dram->SSD4_buffer->total_time_service_sub / ssd->dram->SSD4_buffer->total_sub_count;
+                    //重置调整的ssd
+//                    fclose(ssd->tail_time);
+                    ssd->adjust_SSD1 = ssd->adjust_SSD2 = ssd->adjust_SSD3 = -1;
+                    if(ssd->dram->SSD1_buffer->adjust_r != 0){
+                        ssd->dram->SSD1_buffer->req_size += ssd->dram->SSD1_buffer->adjust_r * 32 * 64;   // 64 = 1024/16
+//                        ssd->dram->SSD1_buffer->size -= ssd->dram->SSD1_buffer->size * ssd->dram->SSD1_buffer->adjust_r;
+                        if(ssd->dram->SSD1_buffer->adjust_r > 0){
+                            ssd->adjust_SSD1 = 0;
+                        }else{
+                            if(ssd->adjust_SSD2 == -1){
+                                ssd->adjust_SSD2 = 0;
+                            }else if(ssd->adjust_SSD3 == -1){
+                                ssd->adjust_SSD3 = 0;
+                            }
+                        }
+                    }
+                    if(ssd->dram->SSD2_buffer->adjust_r != 0){
+                        ssd->dram->SSD2_buffer->req_size += ssd->dram->SSD2_buffer->adjust_r * 32 * 64;
+//                        ssd->dram->SSD2_buffer->size = ssd->dram->SSD2_buffer->size * ssd->dram->SSD2_buffer->adjust_r;
+                        if(ssd->dram->SSD2_buffer->adjust_r > 0){   //获得内存的SSD
+                            ssd->adjust_SSD1 = 1;
+                        }else{
+                            if(ssd->adjust_SSD2 == -1){
+                                ssd->adjust_SSD2 = 1;
+                            }else if(ssd->adjust_SSD3 == -1){
+                                ssd->adjust_SSD3 = 1;
+                            }
+                        }
+                    }
+                    if(ssd->dram->SSD3_buffer->adjust_r != 0){
+                        ssd->dram->SSD3_buffer->req_size += ssd->dram->SSD3_buffer->adjust_r * 32 * 64;
+//                        ssd->dram->SSD3_buffer->size = ssd->dram->SSD3_buffer->size * ssd->dram->SSD3_buffer->adjust_r;
+                        if(ssd->dram->SSD3_buffer->adjust_r > 0){
+                            ssd->adjust_SSD1 = 2;
+                        }else{
+                            if(ssd->adjust_SSD2 == -1){
+                                ssd->adjust_SSD2 = 2;
+                            }else if(ssd->adjust_SSD3 == -1){
+                                ssd->adjust_SSD3 = 2;
+                            }
+                        }
+                    }
+                    if(ssd->dram->SSD4_buffer->adjust_r != 0){
+                        ssd->dram->SSD4_buffer->req_size += ssd->dram->SSD4_buffer->adjust_r * 32 * 64;
+//                        ssd->dram->SSD4_buffer->size = ssd->dram->SSD4_buffer->size * ssd->dram->SSD4_buffer->adjust_r;
+                        if(ssd->dram->SSD4_buffer->adjust_r > 0){
+                            ssd->adjust_SSD1 = 3;
+                        }else{
+                            if(ssd->adjust_SSD1 == -1){
+                                ssd->adjust_SSD3 = 3;
+                            }else if(ssd->adjust_SSD3 == -1){
+                                ssd->adjust_SSD3 = 3;
+                            }
+                        }
+                    }
+                }
+            }else{
+                printf("执行失败");
+            }
+        }
+
+    }
+
+
+
     double p_hit = 0;
     double diff = 0;
     double a_hit = 0;
@@ -5372,64 +5965,78 @@ void insert_buffer(struct ssd_info *ssd,int sub_ssd,unsigned int lpn,int state,s
 
 
     sub_ssd = sub_ssd % 4;
-    switch(sub_ssd){
+    switch (sub_ssd) {
         case 0:
-            //判定是否需要重新拟合曲线
-            if(ssd->dram->SSD1_buffer->mae != 0 && ssd->circle_times == -2){
-                a_hit = (double)ssd->dram->SSD1_buffer->write_hit/(ssd->dram->SSD1_buffer->write_hit + ssd->dram->SSD1_buffer->write_miss_hit);
-                p_hit = predict_hit_rate(ssd, 0, 1);
-                diff = fabs(ssd->dram->SSD1_buffer->dram_hit[15] - p_hit);
-                if(diff > ssd->dram->SSD1_buffer->mae * 2){
-                    //误差过大需要重新拟合曲线
-                    ssd->circle_times = 0;
-                    //以8MB收集，可以更快拟合
-                    ssd->record_capacity = 32;
-                }
-            }
-            //insert to specify ssd
-            ssd = insert_2_SSD1_buffer(ssd,lpn,state,NULL,req,buffer_sub,first_write,last_sub_pop);
+            ssd = insert_2_SSD1_buffer(ssd, lpn, state, NULL, req, buffer_sub, first_write, last_sub_pop);
             break;
         case 1:
-            if(ssd->dram->SSD2_buffer->mae != 0 && ssd->circle_times == -2){
-                a_hit = (double)ssd->dram->SSD2_buffer->write_hit/(ssd->dram->SSD2_buffer->write_hit + ssd->dram->SSD2_buffer->write_miss_hit);
-                p_hit = predict_hit_rate(ssd, 1, 1);
-                diff = fabs(ssd->dram->SSD2_buffer->dram_hit[15] - p_hit);
-                if(diff > ssd->dram->SSD2_buffer->mae * 2){
-                    ssd->circle_times = 0;
-                    ssd->record_capacity = 32;
-                }
-            }
-            ssd= insert_2_SSD2_buffer(ssd,lpn,state,NULL,req,buffer_sub,first_write,last_sub_pop);
+            ssd = insert_2_SSD2_buffer(ssd, lpn, state, NULL, req, buffer_sub, first_write, last_sub_pop);
             break;
         case 2:
-            if(ssd->dram->SSD3_buffer->mae != 0 && ssd->circle_times == -2){
-                a_hit = (double)ssd->dram->SSD3_buffer->write_hit/(ssd->dram->SSD3_buffer->write_hit + ssd->dram->SSD3_buffer->write_miss_hit);
-                p_hit = predict_hit_rate(ssd, 2, 1);
-                diff = fabs(ssd->dram->SSD3_buffer->dram_hit[15] - p_hit);
-                if(diff > ssd->dram->SSD3_buffer->mae * 2){
-                    ssd->circle_times = 0;
-                    ssd->record_capacity = 32;
-                }
-            }
-            ssd= insert_2_SSD3_buffer(ssd,lpn,state,NULL,req,buffer_sub,first_write,last_sub_pop);
+            ssd = insert_2_SSD3_buffer(ssd, lpn, state, NULL, req, buffer_sub, first_write, last_sub_pop);
             break;
         case 3:
-            if(ssd->dram->SSD4_buffer->mae != 0 && ssd->circle_times == -2){
-                a_hit = (double)ssd->dram->SSD4_buffer->write_hit/(ssd->dram->SSD4_buffer->write_hit + ssd->dram->SSD4_buffer->write_miss_hit);
-                p_hit = predict_hit_rate(ssd, 3, 1);
-                diff = fabs(ssd->dram->SSD4_buffer->dram_hit[15] - p_hit);
-                if(diff > ssd->dram->SSD4_buffer->mae * 2){
-                    ssd->circle_times = 0;
-                    ssd->record_capacity = 32;
-                }
-            }
-            ssd= insert_2_SSD4_buffer(ssd,lpn,state,NULL,req,buffer_sub,first_write,last_sub_pop);
+            ssd = insert_2_SSD4_buffer(ssd, lpn, state, NULL, req, buffer_sub, first_write, last_sub_pop);
             break;
         default:
             printf("ssd_buffer do not match!");
             abort();
             break;
     }
+    //周期性判断, 是否可以拟合, 要到达window周期，而且上一轮backup完成 没有在统计数据和数据收集,
+    if(ssd->window_fit <= 0 && ssd->adjust_info == 0 && ssd->circle_times == -3) {
+        ssd->window_fit = 8*1024;
+        switch (sub_ssd) {
+            case 0:
+                //判定是否需要重新拟合曲线
+                a_hit = (double) ssd->dram->SSD1_buffer->write_hit /
+                        (ssd->dram->SSD1_buffer->write_hit + ssd->dram->SSD1_buffer->write_miss_hit);
+                p_hit = predict_hit_rate(ssd, 0, ssd->dram->SSD1_buffer->size);
+                diff = fabs(ssd->dram->SSD1_buffer->dram_hit[15] - p_hit);
+                if (diff > ssd->dram->SSD1_buffer->mae * 2) {
+                    //误差过大需要重新拟合曲线
+                    ssd->circle_times = 0;
+                    //以8MB收集，可以更快拟合
+                    ssd->record_capacity = 32;
+                }
+                break;
+            case 1:
+                a_hit = (double) ssd->dram->SSD2_buffer->write_hit /
+                        (ssd->dram->SSD2_buffer->write_hit + ssd->dram->SSD2_buffer->write_miss_hit);
+                p_hit = predict_hit_rate(ssd, 1, ssd->dram->SSD2_buffer->size);
+                diff = fabs(ssd->dram->SSD2_buffer->dram_hit[15] - p_hit);
+                if (diff > ssd->dram->SSD2_buffer->mae * 2) {
+                    ssd->circle_times = 0;
+                    ssd->record_capacity = 32;
+                }
+                break;
+            case 2:
+                a_hit = (double) ssd->dram->SSD3_buffer->write_hit /
+                        (ssd->dram->SSD3_buffer->write_hit + ssd->dram->SSD3_buffer->write_miss_hit);
+                p_hit = predict_hit_rate(ssd, 2, ssd->dram->SSD3_buffer->size);
+                diff = fabs(ssd->dram->SSD3_buffer->dram_hit[15] - p_hit);
+                if (diff > ssd->dram->SSD3_buffer->mae * 2) {
+                    ssd->circle_times = 0;
+                    ssd->record_capacity = 32;
+                }
+                break;
+            case 3:
+                a_hit = (double) ssd->dram->SSD4_buffer->write_hit /
+                        (ssd->dram->SSD4_buffer->write_hit + ssd->dram->SSD4_buffer->write_miss_hit);
+                p_hit = predict_hit_rate(ssd, 3, ssd->dram->SSD4_buffer->size);
+                diff = fabs(ssd->dram->SSD4_buffer->dram_hit[15] - p_hit);
+                if (diff > ssd->dram->SSD4_buffer->mae * 2) {
+                    ssd->circle_times = 0;
+                    ssd->record_capacity = 32;
+                }
+                break;
+            default:
+                printf("ssd_buffer do not match!");
+                abort();
+                break;
+        }
+    }
+    ssd->window_fit--;
 }
 
 
@@ -6939,7 +7546,6 @@ Status services_2_write(struct ssd_info * ssd,unsigned int channel,unsigned int 
 									}
                                     //执行普通的状态转换
                                     go_one_step(ssd,sub,NULL,SR_W_TRANSFER,NORMAL);
-
 									delete_w_sub_request(ssd,channel,sub);
 						
 									*channel_busy_flag=1;
@@ -7136,6 +7742,11 @@ struct ssd_info *process(struct ssd_info *ssd)
 					continue;
 				}
 			}
+            if(i > 0 && i < 4){
+                i = i % 4;
+                // pop_extra_sub_from_buffer(ssd,i,ssd->processing_req,0);
+                active_pop(ssd,i,ssd->processing_req,0);
+            }
 
 //            if(i == free_buffer.first || i == free_buffer.second){
 //                active_pop(ssd,i,ssd->processing_req,0);
@@ -9166,9 +9777,28 @@ Status go_one_step(struct ssd_info * ssd, struct sub_request * sub1,struct sub_r
                     }
                     int patch_ID = sub->pop_patch;
                     update_patch_info(ssd,patch_ID);
+                    if(sub->new_write_last_sub == 1){
+                        ssd->save_sub_count++;
+                        ssd->save_time+=sub->complete_time-sub->backup_sub->complete_time;
+                        del_last_sub_from_buffer(ssd,sub->backup_sub->first,sub->backup_store_id,sub);
+                        del_last_sub_from_buffer(ssd,sub->backup_sub->second,sub->backup_store_id,sub);
+                    }
                     if(sub->first_write == 1){
                         del_processing_backup_sub(ssd,sub);
                         update_backup_sub(ssd,sub);
+                    }
+                    if(sub->req != NULL){
+//                        使得请求提前完成
+                        struct sub_request *pre = sub->req->subs;
+                        struct sub_request *current = NULL;
+                        struct request *last_sub_req = sub->req;
+                        sub->req->all--;
+                        sub->req->now--;
+                        sub->req->temp_time = sub->complete_time;
+                        sub->req->new_write_flag = 0;
+                        if(sub->complete_time > sub->req->last_sub_complete_time){
+                            sub->req->last_sub_complete_time = sub->complete_time;
+                        }
                     }
                     if(ssd->round_time == 0){
                         ssd->round_time = ssd->current_time;
@@ -9187,35 +9817,31 @@ Status go_one_step(struct ssd_info * ssd, struct sub_request * sub1,struct sub_r
                         ssd->dram->SSD4_buffer->per_round_blocked_count = 0;
                     }
                     
-                    int ssd_id = sub->location->channel;
+                    int ssd_id = sub->location->channel % 4;
                     unsigned int service_time = sub->complete_time-sub->begin_time;
                     if(ssd_id == 0){
                         if(service_time > 0){
                             ssd->dram->SSD1_buffer->total_time_service_sub += service_time;
                             ssd->dram->SSD1_buffer->total_sub_count++;
-                        }else{
-                            abort();
+//                            fprintf(ssd->tail_time, "%d, %u\n",ssd_id,service_time);
                         }
                     }else if(ssd_id == 1){
                         if(service_time > 0){
                             ssd->dram->SSD2_buffer->total_time_service_sub += service_time;
                             ssd->dram->SSD2_buffer->total_sub_count++;
-                        }else{
-                            abort();
+//                            fprintf(ssd->tail_time, "%d, %u\n",ssd_id,service_time);
                         }
                     }else if(ssd_id == 2){
                         if(service_time > 0){
                             ssd->dram->SSD3_buffer->total_time_service_sub += service_time;
                             ssd->dram->SSD3_buffer->total_sub_count++;
-                        }else{
-                            abort();
+//                            fprintf(ssd->tail_time, "%d, %u\n",ssd_id,service_time);
                         }
                     }else if(ssd_id == 3){
                         if(service_time > 0){
                             ssd->dram->SSD4_buffer->total_time_service_sub += service_time;
                             ssd->dram->SSD4_buffer->total_sub_count++;
-                        }else{
-                            abort();
+//                            fprintf(ssd->tail_time, "%d, %u\n",ssd_id,service_time);
                         }
                     }
                     if(sub->req != NULL){

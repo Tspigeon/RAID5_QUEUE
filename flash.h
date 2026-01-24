@@ -100,8 +100,9 @@ void copy_last_sub_to_channel(struct ssd_info *ssd,struct sub_request *copy_sub,
 void del_copy_sub_from_channel(struct ssd_info *ssd,struct sub_request *last_sub,int channel_num);
 void del_sub_from_request(struct ssd_info *ssd,struct request *req,struct sub_request *sub);
 void update_sub_complete_info(struct ssd_info* ssd,int patch_id,int sub_id);
-bool start_patch_copy(struct ssd_info *ssd,struct sub_request *sub,int current_channel);
+bool start_patch_copy(struct ssd_info *ssd,struct sub_request *sub,int current_channel,struct request *req);
 void process_new_write_sub(struct ssd_info *ssd);
+void active_pop(struct ssd_info *ssd,int ssd_buffer_num,struct request *req,int count_flag);
 void trans_new_sub_to_buffer(struct ssd_info *ssd,int patchID);
 void del_temp_sub(struct ssd_info *ssd,struct sub_request *sub);
 int update_time(struct ssd_info *ssd);

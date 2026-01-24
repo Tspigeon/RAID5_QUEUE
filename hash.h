@@ -48,6 +48,7 @@ typedef struct buffer_info_Hash
 	unsigned long parity_write_miss_hit;
 
     //创建一个数组，记录不同缓存大小下的hit
+    double size;   //当前缓存大小
     unsigned long range_read_hit[16];
     unsigned long range_write_hit[16];
 
@@ -60,11 +61,20 @@ typedef struct buffer_info_Hash
     double k;
     double c;
     double mae;
+    double I;
+    //调整之后的缓存大小
+    double adjust_r;
+    //缓存大小应该转换成请求个数
+    int req_size;
     //每个ssd的请求到达速率
     double lambda;
     int64_t max_t;
     int64_t min_t;
     unsigned long num_req;
+    //SSD IO情况
+    int64_t avg_rep;
+    int64_t sub_count;
+    unsigned int temp_store_sector;
 } tHash;
 
 

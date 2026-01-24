@@ -113,6 +113,7 @@ struct ssd_info *initiation(struct ssd_info *ssd)
 
 
     strncpy(temp,tracename,30);
+    temp[k2] = '\0';
     size_t len = strlen(temp);
     strncpy(ssd->statisticfilename,temp,len-4);
     strncpy(ssd->statisticfilename2,"statistic2.dat",15);
@@ -139,6 +140,7 @@ struct ssd_info *initiation(struct ssd_info *ssd)
 	ssd->raidOutfile = fopen("raidOutfile","w");
 	ssd->gcCreateRequest = fopen("gcCreateRequest","w");
 	ssd->gcIntervalFile = fopen("gcIntervalFile","w");
+    ssd->tail_time = fopen("./result/tail_time.csv","w");
 
 	//初始化channel
 	ssd->channel_head=(struct channel_info*)malloc(ssd->parameter->channel_number * sizeof(struct channel_info));
@@ -225,6 +227,7 @@ struct ssd_info *initiation(struct ssd_info *ssd)
     //queue
     ssd->window_record = 0;
     ssd->record_capacity = 128;
+    ssd->window_fit = 8*1024;    //judge 8MB use fit once
 
     ssd->processing_sub = (struct sub_request**)malloc(sizeof(struct sub_request*) * STRIPENUM);
     for(int k = 0;k < STRIPENUM;k++){
@@ -399,6 +402,9 @@ struct dram_info * initialize_dram(struct ssd_info * ssd)
 	dram->SSD1_buffer->per_round_blocked_count = 0;
     dram->SSD1_buffer->k = 0;
     dram->SSD1_buffer->c = 0;
+    dram->SSD1_buffer->size = 1.0;  //当前dram大小
+    dram->SSD1_buffer->adjust_r = 1.0;  //每次调整大小
+    dram->SSD1_buffer->req_size = 0;    //每次调整需要的请求数量
 
     dram->SSD2_buffer->Max_Blocked_Count = 0;
     dram->SSD2_buffer->blocked_trigger_count = 0;
@@ -410,6 +416,9 @@ struct dram_info * initialize_dram(struct ssd_info * ssd)
 	dram->SSD2_buffer->per_round_blocked_count = 0;
     dram->SSD2_buffer->k = 0;
     dram->SSD2_buffer->c = 0;
+    dram->SSD2_buffer->size = 1.0;
+    dram->SSD2_buffer->adjust_r = 1.0;
+    dram->SSD2_buffer->req_size = 0;
 
 	dram->SSD3_buffer->Max_Blocked_Count = 0;
     dram->SSD3_buffer->blocked_trigger_count = 0;
@@ -421,6 +430,9 @@ struct dram_info * initialize_dram(struct ssd_info * ssd)
 	dram->SSD3_buffer->per_round_blocked_count = 0;
     dram->SSD3_buffer->k = 0;
     dram->SSD3_buffer->c = 0;
+    dram->SSD3_buffer->size = 1.0;
+    dram->SSD3_buffer->adjust_r = 1.0;
+    dram->SSD3_buffer->req_size = 0;
 
 	dram->SSD4_buffer->Max_Blocked_Count = 0;
     dram->SSD4_buffer->blocked_trigger_count = 0;
@@ -432,6 +444,9 @@ struct dram_info * initialize_dram(struct ssd_info * ssd)
 	dram->SSD4_buffer->per_round_blocked_count = 0;
     dram->SSD4_buffer->k = 0;
     dram->SSD4_buffer->c = 0;
+    dram->SSD4_buffer->size = 1.0;
+    dram->SSD4_buffer->adjust_r = 1.0;
+    dram->SSD4_buffer->req_size = 0;
  
 	dram->buffer->max_buffer_sector=ssd->parameter->dram_capacity/SECTOR; //512
     dram->SSD1_buffer->max_buffer_sector=((dram->SSD1_capacity/SECTOR/2));

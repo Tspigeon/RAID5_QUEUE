@@ -1507,7 +1507,7 @@ struct ssd_info * buffer_management(struct ssd_info *ssd)
             {
                 new_write_flag = 1;
                 creat_sub_write_request_for_raid(ssd,lpn, state, new_request, ~(0xffffffff<<(ssd->parameter->subpage_page)));
-				ssd->new_page_count++;
+                ssd->new_page_count++;
             }else{  //写合并和RAID管理
                 int sub_ssd = -1;
                 int Merge_flag = 0;
@@ -1571,6 +1571,52 @@ struct ssd_info * buffer_management(struct ssd_info *ssd)
 			complete_flag = 0;
 		}
 	}
+    //正在调整缓存，请求复制
+    if(new_request->operation == WRITE && new_request->all >= 1 && ssd->adjust_info == 1){   //write request and support adjustment
+        struct sub_request *last_sub = NULL;
+        if(new_request->lastest_process_sub != NULL && new_request->lastest_process_sub->location->channel % 4 == ssd->adjust_SSD1){
+            if(new_request->lastest_process_sub->new_write == 0){
+                last_sub = new_request->lastest_process_sub->pop_sub;
+                last_sub->new_write = 0;
+                if (start_patch_copy(ssd,last_sub,last_sub->location->channel,new_request) == true){
+                    //copy finish
+                    del_sub_from_request(ssd,last_sub->req,last_sub);
+                    last_sub->new_write_last_sub = 1;
+                    new_request->new_write_flag = 1;
+                }
+            }else{  //update req
+                last_sub = new_request->lastest_process_sub;
+                if(start_patch_copy(ssd, last_sub, last_sub->location->channel, new_request) == true){
+                    //复制之后删除原来的sub
+                    struct sub_request *pre = new_request->subs;
+                    struct sub_request *backup_sub = last_sub->backup_sub;
+                    struct sub_request *current = NULL;
+                    backup_sub->waiting_processing_sub_count = new_request->backup_sub_count;
+                    while(pre != NULL){
+                        if(pre->backup_flag == 1){
+                            current = pre->next_subs;
+                            new_request->backup_sub_count--;
+                            del_sub_from_request(ssd,new_request,pre);
+                            new_request->all++;
+                            new_request->now++;
+                            pre->req = NULL;
+                            pre->backup_sub = backup_sub;
+                            pre = current;
+                        }
+                        if(pre == NULL){
+                            break;
+                        }
+                        pre = pre->next_subs;
+                    }
+                    new_request->all--;
+                    new_request->now--;
+                    new_request->new_write_flag = 1;
+                    new_request->last_sub_of_new_write = last_sub;
+                }
+            }
+        }
+    }
+
     // 缓存时间处理函数
     if(new_request->operation == WRITE && new_request->all >= 1){
         ssd->ssd1_process_time_start++;
@@ -1582,6 +1628,28 @@ struct ssd_info * buffer_management(struct ssd_info *ssd)
             new_request->response_time = ssd->current_time + 1000;
         }
     }
+//    if(new_request->operation == WRITE && new_request->subs != NULL && new_request->all != 0){
+//        while(new_request->subs!=NULL){
+//            switch (new_request->subs->location->channel % 4) {
+//                case 0:
+//                    ssd->dram->SSD1_buffer->dram_block++;
+//                    break;
+//                case 1:
+//                    ssd->dram->SSD2_buffer->dram_block++;
+//                    break;
+//                case 2:
+//                    ssd->dram->SSD3_buffer->dram_block++;
+//                    break;
+//                case 3:
+//                    ssd->dram->SSD4_buffer->dram_block++;
+//                    break;
+//                default:
+//                    abort();
+//                    break;
+//            }
+//            new_request->subs = new_request->subs->next_subs;
+//        }
+//    }
 
 	// if(ssd->dram->SSD1_buffer->Blocked_Count!=0 || ssd->dram->SSD1_buffer->Blocked_Count!=0 || ssd->dram->SSD1_buffer->Blocked_Count != 0||ssd->dram->SSD1_buffer->Blocked_Count!=0){
 	// printf("SSD1_blocked_count:%d\n", ssd->dram->SSD1_buffer->Blocked_Count);
@@ -2944,8 +3012,6 @@ void creat_write_sub_for_raid(struct ssd_info* ssd, int lpn, unsigned int state,
 		for(i = 0; i < ssd->stripe.all; ++i){
 			struct sub_request *sub;
 			if(i == ssd->stripe.check){
-//                psub = creat_buffer_sub_request(ssd, ssd->stripe.checkLpn , size(mask), mask,\
-//					ssd->raidReq, WRITE, TARGET_LSB, ssd->stripe.nowStripe);
                 psub = creat_buffer_sub_request(ssd, ssd->stripe.checkLpn , size(mask), mask,\
 					req, WRITE, TARGET_LSB, ssd->stripe.nowStripe);
                 psub->sub_id = ssd->sub_ID++;
