@@ -1,0 +1,334 @@
+parameter file: page.parameters
+trace file: ./trace/1616_0.csv
+-----------------------parameter file----------------------
+#parameter file
+#dram capacity = 131072;     #the unit is B
+# 128MB DRAM TOTAL 32MB RESERVED FOR CONTROLLER
+#dram capacity = 131072; 
+#dram capacity = 100663296;
+# 32MB TEST
+#dram capacity = 0
+dram capacity = 134217728
+#dram capacity = 32768
+chip number[0] = 4;
+chip number[1] = 4;
+chip number[2] = 4;
+chip number[3] = 4;
+chip number[4] = 4;
+chip number[5] = 4;
+chip number[6] = 4;
+chip number[7] = 4;
+chip number[8] = 4;
+chip number[9] = 4;
+chip number[10] = 4;
+chip number[11] = 4;
+chip number[12] = 4;
+chip number[13] = 4;
+chip number[14] = 4;
+chip number[15] = 4;
+chip number[16] = 4;
+chip number[17] = 4;
+chip number[18] = 4;
+chip number[19] = 4;
+chip number[20] = 4;
+chip number[21] = 4;
+chip number[22] = 4;
+chip number[23] = 4;
+chip number[24] = 4;
+chip number[25] = 4;
+chip number[26] = 4;
+chip number[27] = 4;
+chip number[28] = 4;
+chip number[29] = 4;
+chip number[30] = 4;
+chip number[31] = 4;
+channel number = 8;   #the number of channel
+chip number = 8;
+die number = 1;      
+plane number = 1;
+block number = 512;
+page number = 512;
+subpage page = 16;
+page capacity = 16384;
+subpage capacity = 1024;
+t_PROG = 700000;             #the unit is ns  Program 2000000
+t_PROG_L = 500000;           #program on LSB
+t_PROG_C = 2000000;           #program on CSB
+t_PROG_M = 5500000;           #program on MSB
+turbo_mode = 0;
+turbo_mode_factor = 34;
+turbo_mode_factor_2 = 67;
+fast_gc = 0;
+fast_gc_thr_1 = 0.3;
+fast_gc_filter_1 = 0.9;
+fast_gc_thr_2 = 0.1;
+fast_gc_filter_2 = 0.8;
+fast_gc_filter_idle = 1.5;
+dr_switch = 0;
+dr_cycle = 7;
+t_DBSY = 50;
+t_BERS = 3500000;            #Erase 15000000
+t_CLS = 12;
+t_CLH = 5;
+t_CS = 20;
+t_CH = 5;
+t_WP = 12;
+t_ALS = 12;
+t_ALH = 5;
+t_DS = 12;
+t_DH = 5;
+t_WC = 5;              #original value 25
+t_WH = 10;
+t_ADL = 70;
+t_R = 45000;                     #Read 75000
+t_AR = 10;
+t_CLR = 10;
+t_RR = 20;
+t_RP = 12;
+t_WB = 100;
+t_RC = 5;               #original value 25
+t_REA = 30;
+t_CEA = 45;
+t_RHZ = 100;
+t_CHZ = 30;
+t_RHOH = 15;
+t_RLOH = 5;
+t_COH = 15;
+t_REH = 10;
+t_IR = 0;
+t_RHW = 100;
+t_WHR = 60;
+t_RST = 5000;
+erase limit=100000;                          #record the erasure number of block
+flash operating current=25000.0;               #unit is uA
+flash supply voltage=3.3;                    #voltage is 3.3V	
+dram active current=125000;                     #active current of DRAM��unit is uA
+dram standby current=50000;                     #standby current of DRAM��unit is uA 
+dram refresh current=5000;                     #refresh current of DRAM��unit is uA
+dram voltage=3.3;                      #working voltage of DRAM��unit is V    3.3V
+address mapping=1;                    #mapping schemes��1��page��2��block��3��fast
+wear leveling=1;                      #record WL algorithm mode
+gc=1;                                 #record garbage collection mode
+overprovide=0.15;                     #reserved area percentage, unavailable to users
+gc threshold=0.10;                    #GC operation begins when this threshold is reached.
+buffer management=0;                  #record buffer scheme
+scheduling algorithm=1;               #1:FCFS recordscheduling algorithm mode, 1 means FCFS
+gc hard threshold=0.10;          #
+allocation=0;                   #0 for dynamic allocation, 1 for static allocation
+static_allocation=2;            #record static allocation mode like all static allocation modes0-6 in ICS2011 paper
+dynamic_allocation=2;           #record dynamic allocation mode, 0 for all dynamic, 1 for fixed channel and dynamic package, die, plane
+advanced command=0;             #advanced command indicator, 0 for no advanced command, bin number 00001 for random, 00010 for copyback, 00100 for two-plane-program, 01000 for interleave, 10000 for two-plane-read, 11111 for using all��
+advanced command priority=0;    #0 for interleave is prior to two-plane, 1 for two-plane is prior to interleave
+greed CB command=0;            #1 for using copyback command greedily, 0 for not
+greed MPW command=1;            #1 for using multi-plane write greedily, 0 for not
+aged=0;                         #1 for making SSD aged, 0 for keeping SSD non-aged
+aged ratio=0.7;                #If we need to make SSD aged, set the aged ratio in advance
+-----------------------simulation output----------------------
+10000,      47239028950,             0,        176244,  -13059839860,        347454,        347445,        345418,             0,             0,       2448748,          3800,          6199,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+20000,      65314171883,             0,        184143,  -33965501912,           883,           883,           883,             0,             0,       2447865,          8048,          1952,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+50000,     220196876966,             0,        206417, -105226243526,          4220,          4224,          4215,             0,             0,       2440659,          3061,          6939,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+90000,     451392497753,             0,        336435, -180573497386,          3973,          3974,          3962,             0,             0,       2426597,          5397,          4603,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+120000,     622354938755,             0,        244197, -284984297658,          4802,          4799,          4772,             0,             0,       2416541,          1637,          8363,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+130000,     670116505835,             0,        221211, -396144788608,          1574,          1577,          1570,             0,             0,       2414967,          6166,          3834,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+140000,     754694991740,             0,        197776, -393813718409,          4149,          4144,          4114,             0,             0,       2410818,          1453,          8547,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+150000,     826010135787,             0,        209887, -467358936994,          3375,          3379,          3358,             0,             0,       2407443,          1197,          8803,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+170000,     961701165062,             0,        225282, -550056509378,          2896,          2893,          2883,             0,             0,       2402214,          3183,          6817,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+180000,    1030020864857,             0,        182576, -556294079690,          3894,          3899,          3860,             0,             0,       2398320,           649,          9351,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+200000,    1089292243982,             0,        184183, -591416562525,           526,           526,           525,             0,             0,       2395856,          8920,          1080,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+210000,    1144700123011,             0,        251320, -633563497229,          2635,          2638,          2621,             0,             0,       2393221,          4492,          5508,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+220000,    1257434665721,             0,        231105, -839257217805,          2713,          2713,          2694,             0,             0,       2390508,          1232,          8768,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+230000,    1288035398870,             0,        224585, -583078159110,          2646,          2641,          2627,             0,             0,       2387862,          6132,          3868,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+240000,    1338924507011,             0,        233726, -607035196493,          4274,          4279,          4247,             0,             0,       2383588,          4818,          5182,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+260000,    1449487740886,             0,        160857, -844107635848,          2071,          2072,          2065,             0,             0,       2378529,          4662,          5338,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+270000,    1475931540971,             0,        166122, -940056832196,           646,           643,           636,             0,             0,       2377883,          7835,          2165,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+280000,    1554069808902,             0,        163887, -947351456868,          2648,          2648,          2636,             0,             0,       2375235,          3206,          6794,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+290000,    1587102341867,             0,        246362, -781862625000,          1705,          1710,          1696,             0,             0,       2373530,          6334,          3666,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+300000,    1658046805926,             0,        178992, -776419705351,          5479,          5476,          5441,             0,             0,       2368051,          2117,          7883,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+310000,    1732765482655,             0,        207307, -1012356149003,          3279,          3282,          3263,             0,             0,       2364772,          2568,          7432,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+320000,    1814034827942,             0,        178354, -1209404867147,          2108,          2109,          2094,             0,             0,       2362664,          3296,          6704,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+330000,    1884175215062,             0,        184938, -1216601789986,          1839,          1836,          1829,             0,             0,       2360825,          4393,          5607,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+340000,    1960327350182,             0,        218710, -1124836494479,          3060,          3057,          3043,             0,             0,       2357765,          2622,          7378,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+350000,    2053709550681,             0,        180955, -961127068188,          5711,          5710,          5676,             0,             0,       2352054,          1486,          8514,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+360000,    2158144840939,             0,        192044, -1166612726623,          5811,          5817,          5780,             0,             0,       2346243,           926,          9074,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+370000,    2206235673067,             0,        336305, -1049036312758,          3123,          3126,          3102,             0,             0,       2343120,          4842,          5158,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+380000,    2220420372971,             0,        157277, -1345154458785,           333,           330,           326,             0,             0,       2342787,          9235,           765,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+390000,    2231662410641,             0,        195171, -431289192715,          6955,          6957,          6928,             0,             0,       2335832,          7983,          2017,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+400000,    2244397335787,             0,        173695, -336531942492,          6944,          6942,          6895,             0,             0,       2328888,          7348,          2652,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+410000,    2271837725993,             0,        150324, -1147851519178,          1310,          1310,          1308,             0,             0,       2327578,          7119,          2881,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+420000,    2330425976998,             0,        439408, -1302770827657,          2922,          2918,          2900,             0,             0,       2324656,          4405,          5595,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+430000,    2378910333931,             0,        204052, -1206458935700,          2498,          2502,          2484,             0,             0,       2322158,          4134,          5866,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+440000,    2393948906987,             0,        199217, -1531787467449,           264,           262,           262,             0,             0,       2321894,          9137,           863,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+450000,    2404541968668,             0,        204579, -1765164465604,           204,           204,           206,             0,             0,       2321690,          9285,           715,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+460000,    2428759628814,             0,        206830, -1738692421067,           521,           525,           517,             0,             0,       2321169,          8102,          1898,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+470000,    2438323221041,             0,        201437, -1588861644697,           370,           369,           368,             0,             0,       2320799,          8934,          1066,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+480000,    2451353257921,             0,        195976, -1606802380101,           272,           264,           268,             0,             0,       2320527,          9119,           881,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+490000,    2462994243819,             0,        211539, -1047202371102,           927,           933,           921,             0,             0,       2319600,          8405,          1595,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+500000,    2525640868075,             0,        212762, -1338005390792,          2952,          2946,          2935,             0,             0,       2316648,          4673,          5327,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+510000,    2589626148801,             0,        208109, -1298291916181,          4064,          4074,          4040,             0,             0,       2312584,          3505,          6495,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+520000,    2648312297816,             0,        224783, -1095654307970,          5499,          5490,          5466,             0,             0,       2307085,          2142,          7858,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+550000,    2843785580011,             0,        556550, -1474489976989,          2869,          2868,          2852,             0,             0,       2296371,          5009,          4991,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+570000,    2895388130027,             0,        174545, -1559079481237,          1445,          1442,          1439,             0,             0,       2294235,          6593,          3407,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+590000,    2928762399979,             0,        227507, -1270899098707,          1196,          1194,          1186,             0,             0,       2282957,          8313,          1687,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+610000,    3012087240067,             0,        275552, -1391259345742,          5920,          5919,          5886,             0,             0,       2276278,          2048,          7952,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+620000,    3090253340505,             0,        174070, -1464798887705,          5835,          5835,          5802,             0,             0,       2270443,          1337,          8663,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+630000,    3186881455193,             0,        536255, -1996447173079,          3188,          3186,          3163,             0,             0,       2267255,          1281,          8719,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+640000,    3237543657742,             0,        210668, -1113505602903,          6517,          6512,          6482,             0,             0,       2260738,          1241,          8759,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+650000,    3290794286862,             0,        194725, -1683989774821,          2950,          2956,          2938,             0,             0,       2257788,          3329,          6671,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+670000,    3392077610987,             0,        203594, -1539106914567,          3479,          3482,          3462,             0,             0,       2250398,          3313,          6687,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+680000,    3428153202923,             0,        318260, -1956793709923,          1954,          1954,          1947,             0,             0,       2248444,          6330,          3670,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+700000,    3460602637803,             0,        212532, -1144208367944,          2549,          2550,          2535,             0,             0,       2244263,          7079,          2921,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+710000,    3477271634923,             0,        249783, -1413871407099,          2410,          2412,          2394,             0,             0,       2241853,          8082,          1918,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+730000,    3517394321899,             0,        311748, -1202680528850,          5255,          5256,          5227,             0,             0,       2234077,          7105,          2895,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+740000,    3562373658859,             0,        335045, -1348272099988,          6438,          6445,          6405,             0,             0,       2227639,          3138,          6862,             0,             0,             0,             0,             0,             0,             0,             0,             0,             0
+the 0 channel, 0 chip, 0 die, 0 plane has :             0 erase operations
+the 0 channel, 1 chip, 0 die, 0 plane has :             0 erase operations
+the 0 channel, 2 chip, 0 die, 0 plane has :             0 erase operations
+the 0 channel, 3 chip, 0 die, 0 plane has :             0 erase operations
+the 1 channel, 0 chip, 0 die, 0 plane has :             0 erase operations
+the 1 channel, 1 chip, 0 die, 0 plane has :             0 erase operations
+the 1 channel, 2 chip, 0 die, 0 plane has :             0 erase operations
+the 1 channel, 3 chip, 0 die, 0 plane has :             0 erase operations
+the 2 channel, 0 chip, 0 die, 0 plane has :             0 erase operations
+the 2 channel, 1 chip, 0 die, 0 plane has :             0 erase operations
+the 2 channel, 2 chip, 0 die, 0 plane has :             0 erase operations
+the 2 channel, 3 chip, 0 die, 0 plane has :             0 erase operations
+the 3 channel, 0 chip, 0 die, 0 plane has :             0 erase operations
+the 3 channel, 1 chip, 0 die, 0 plane has :             0 erase operations
+the 3 channel, 2 chip, 0 die, 0 plane has :             0 erase operations
+the 3 channel, 3 chip, 0 die, 0 plane has :             0 erase operations
+the 4 channel, 0 chip, 0 die, 0 plane has :             0 erase operations
+the 4 channel, 1 chip, 0 die, 0 plane has :             0 erase operations
+the 4 channel, 2 chip, 0 die, 0 plane has :             0 erase operations
+the 4 channel, 3 chip, 0 die, 0 plane has :             0 erase operations
+the 5 channel, 0 chip, 0 die, 0 plane has :             0 erase operations
+the 5 channel, 1 chip, 0 die, 0 plane has :             0 erase operations
+the 5 channel, 2 chip, 0 die, 0 plane has :             0 erase operations
+the 5 channel, 3 chip, 0 die, 0 plane has :             0 erase operations
+the 6 channel, 0 chip, 0 die, 0 plane has :             0 erase operations
+the 6 channel, 1 chip, 0 die, 0 plane has :             0 erase operations
+the 6 channel, 2 chip, 0 die, 0 plane has :             0 erase operations
+the 6 channel, 3 chip, 0 die, 0 plane has :             0 erase operations
+the 7 channel, 0 chip, 0 die, 0 plane has :             0 erase operations
+the 7 channel, 1 chip, 0 die, 0 plane has :             0 erase operations
+the 7 channel, 2 chip, 0 die, 0 plane has :             0 erase operations
+the 7 channel, 3 chip, 0 die, 0 plane has :             0 erase operations
+
+
+---------------------------statistic data---------------------------
+page_move_count: 0
+all need recovery and invalid: 0  0
+recover 3596335099904 
+wl_page_move_count: 0
+rr_page_move_count: 0
+min lsn:             0
+max lsn:        -33115
+read count:       3619683
+program count:       2380628                        include the flash write count leaded by read requests
+the read operation leaded by un-covered update count:        584306
+wl_request:             0
+erase count:             0
+rr_erase count:             0
+wl_erase count:             0
+normal_erase count:             0
+direct erase count:             0
+copy back count:             0
+multi-plane program count:             0
+multi-plane read count:             0
+interleave count:             0
+interleave read count:             0
+interleave two plane and one program count:             0
+interleave two plane count:             0
+gc copy back count:             0
+write flash count:       1707704
+write LSB count:        570354
+write CSB count:        570339
+write MSB count:        567011
+waste page count:             0
+interleave erase count:             0
+multiple plane erase count:             0
+interleave multiple plane erase count:             0
+read request count:        363938
+write request count:        380657
+read request average size:     50.220543
+write request average size:     18.280228
+read request average response time: 230517
+write request average response time: 3597510
+new write request average response time: 46606875532546
+I/O response time: 1453311645796
+new I/O response time: 17741233503486627644
+large write request average response time: 0
+buffer read hits:          8399
+buffer read miss:       1475631
+buffer write hits:             0
+buffer write miss:             0
+buffer1 write hits:         93651
+buffer1 write miss:        111118
+buffer2 write hits:         82306
+buffer2 write miss:        111962
+buffer3 write hits:         86946
+buffer3 write miss:        112313
+buffer4 write hits:         77542
+buffer4 write miss:        109121
+channel1_read:        349312
+channel2_read:        347343
+channel3_read:        344035
+channel4_read:        344859
+channel5_read:        358943
+channel6_read:        361084
+channel7_read:        351801
+channel8_read:        349983
+buffer write free:             0
+buffer eject:             0
+erase:             0
+host1 max_length:             0
+new_write:             0
+update_write:             0
+ssd1_max:0
+ssd2_max:0
+ssd3_max:0
+ssd4_max:0
+SSD1_max_bloked:1128.000000
+SSD2_max_bloked:1125.000000
+SSD3_max_bloked:1078.000000
+SSD4_max_bloked:1022.000000
+SSD1_blocked_ave:135.992950
+SSD2_blocked_ave:166.467451
+SSD3_blocked_ave:164.782792
+SSD4_blocked_ave:161.356553
+SSD1_last_sub_count:17593.000000
+SSD2_last_sub_count:21469.000000
+SSD3_last_sub_count:22937.000000
+SSD4_last_sub_count:21409.000000
+SSD1_ave_time:7377099.074152
+SSD2_ave_time:9990481.582027
+SSD3_ave_time:9906804.897257
+SSD4_ave_time:9561956.296234
+FootPrint_count:262169
+new_write_count:103159
+RRcount:             0
+sub_request_all:             0, sub_request_success:             0
+index1:             0
+index2:             0
+aveber:      -nan
+
+
+
+number of vaild page be changed: 0
+number of vaild page when gc be created: 0
+rate is : -nan
+number of frequently write: 0
+number of not frequently write: 0
+when ssdsim finish the number of ssd->request: 0
+parityChange 243439
+all gcInterval128 0
+gcInterval128 0
+all  gcInterval256 0
+gcInterval256 0
+write
+83110	109249	105822	100212	141824	48918	100364	101580	132646	105706	48018	109317	138071	107211	102020	48155	80844	113334	107555	117984	150332	51531	109134	105143	132951	111017	49086	108493	132038	105634	98465	57757	
+gc
+0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	
+channelWorkload:
+484140	478394	481439	479064	505036	502095	487584	478245	
+avg block -nan
+
