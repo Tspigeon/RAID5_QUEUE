@@ -579,7 +579,7 @@ struct ssd_info{
 	unsigned long long new_page_count;
     //周期计算缓存命中率
     long window_record;
-    int circle_times;   //>0代表数据在统计 -1代表正在拟合kc -2代表运行时状态
+    int circle_times;   //>0代表数据在统计 -1代表正在拟合kc缓存调整 -2代表运行时状态
     int record_capacity;
     //模型拟合的周期
     long window_fit;
@@ -588,6 +588,9 @@ struct ssd_info{
     int adjust_SSD2;
     int adjust_SSD3;
     int64_t backup_store_id;
+    //record pop size to fit optimize adjustment
+    long free_size1; //当前backup dram的空闲size
+    long free_size2;
 };
 
 struct wl_table {
@@ -770,6 +773,9 @@ struct dram_info{
     struct buffer_info_Hash *SSD4_buffer;
 
     struct buffer_free_sector *buffer_free_sectors;
+    //record this adjustment size
+    long adjust_size;   //already backup
+    long adjust_total_size;
 };
 
 

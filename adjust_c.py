@@ -35,7 +35,7 @@ def calculate_queue_length(d, th, tm, k, c, lambda_rate):
     ro = lambda_rate / mu_rate
 
     if ro >= 1 or ro <= 0:
-        return float('inf')
+        return 1e9
 
     return ro + (ro*ro / (2*(1-ro)))
 
@@ -102,9 +102,10 @@ def adjust_three_ssds(ssd_params, d_current, initial_lengths, max_consistency=0.
             return -1.0
         return original_max_length - max(lengths) - 1e-6
 
+    max_adjust = 0.2
     bounds = Bounds(
         [0.0],
-        [min(d_current[shortest1], d_current[shortest2])]
+        [min(max_adjust, d_current[shortest1], d_current[shortest2])]
     )
 
     constraints = [

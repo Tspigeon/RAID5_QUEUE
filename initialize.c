@@ -227,7 +227,10 @@ struct ssd_info *initiation(struct ssd_info *ssd)
     //queue
     ssd->window_record = 0;
     ssd->record_capacity = 128;
-    ssd->window_fit = 8*1024;    //judge 8MB use fit once
+    ssd->window_fit = 0;    //judge 8MB use fit once
+    ssd->free_size1 = 0;
+    ssd->free_size2 = 0;
+    ssd->adjust_SSD1 = ssd->adjust_SSD2 = ssd->adjust_SSD3 = -1;
 
     ssd->processing_sub = (struct sub_request**)malloc(sizeof(struct sub_request*) * STRIPENUM);
     for(int k = 0;k < STRIPENUM;k++){
@@ -391,6 +394,10 @@ struct dram_info * initialize_dram(struct ssd_info * ssd)
     dram->SSD2_buffer = (tHash *)hash_create((void *)freeFunc);
     dram->SSD3_buffer = (tHash *)hash_create((void *)freeFunc);
     dram->SSD4_buffer = (tHash *)hash_create((void *)freeFunc);
+
+    //pop
+    dram->adjust_size = 0;
+    dram->adjust_total_size = 0;
 
     dram->SSD1_buffer->Max_Blocked_Count = 0;
     dram->SSD1_buffer->blocked_trigger_count = 0;

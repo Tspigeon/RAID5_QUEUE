@@ -1572,7 +1572,7 @@ struct ssd_info * buffer_management(struct ssd_info *ssd)
 		}
 	}
     //正在调整缓存，请求复制
-    if(new_request->operation == WRITE && new_request->all >= 1 && ssd->adjust_info == 1){   //write request and support adjustment
+    if(new_request->operation == WRITE && new_request->all == 1 && ssd->adjust_info == 1){   //write request and support adjustment
         struct sub_request *last_sub = NULL;
         if(new_request->lastest_process_sub != NULL && new_request->lastest_process_sub->location->channel % 4 == ssd->adjust_SSD1){
             if(new_request->lastest_process_sub->new_write == 0){
