@@ -2468,6 +2468,9 @@ void statistic_output(struct ssd_info *ssd)
     fprintf(ssd->statisticfile,"buffer3 write miss: %13ld\n",ssd->dram->SSD3_buffer->write_miss_hit);
     fprintf(ssd->statisticfile,"buffer4 write hits: %13ld\n",ssd->dram->SSD4_buffer->write_hit);
     fprintf(ssd->statisticfile,"buffer4 write miss: %13ld\n",ssd->dram->SSD4_buffer->write_miss_hit);
+    long hit = ssd->dram->SSD1_buffer->write_hit+ssd->dram->SSD2_buffer->write_hit+ssd->dram->SSD3_buffer->write_hit+ssd->dram->SSD4_buffer->write_hit;
+    long miss = ssd->dram->SSD1_buffer->write_miss_hit+ssd->dram->SSD2_buffer->write_miss_hit+ssd->dram->SSD3_buffer->write_miss_hit+ssd->dram->SSD4_buffer->write_miss_hit;
+    fprintf(ssd->statisticfile,"buffer hit rate: %lf\n", 1.0*hit/(hit+miss));
 	fprintf(ssd->statisticfile,"channel1_read: %13ld\n",ssd->channel_head[0].read_num);
 	fprintf(ssd->statisticfile,"channel2_read: %13ld\n",ssd->channel_head[1].read_num);
 	fprintf(ssd->statisticfile,"channel3_read: %13ld\n",ssd->channel_head[2].read_num);

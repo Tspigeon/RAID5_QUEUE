@@ -776,6 +776,8 @@ struct dram_info{
     //record this adjustment size
     long adjust_size;   //already backup
     long adjust_total_size;
+    double dev1;
+    double dev2;
 };
 
 

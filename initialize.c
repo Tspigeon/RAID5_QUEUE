@@ -398,6 +398,8 @@ struct dram_info * initialize_dram(struct ssd_info * ssd)
     //pop
     dram->adjust_size = 0;
     dram->adjust_total_size = 0;
+    dram->dev1 = 0;
+    dram->dev2 = 0;
 
     dram->SSD1_buffer->Max_Blocked_Count = 0;
     dram->SSD1_buffer->blocked_trigger_count = 0;

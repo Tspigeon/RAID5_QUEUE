@@ -27,16 +27,20 @@ if __name__ == "__main__":
     c_program_path = "./ssd"  # 替换为你的C语言程序的路径
     arg = [
         ["1","/home/pigeon/code/trace/1616_0.csv","4"],   #128mb/4(final num)
-        # ["1","/home/pigeon/code/trace/ts_0.csv","4"],
+        ["1","/home/pigeon/code/trace/ts_0.csv","4"],
         # ["1","/home/pigeon/code/trace/hm_0.csv","4"],
-        # ["1","/home/pigeon/code/trace/1614_0.csv","4"],
-        # ["1","/home/pigeon/code/trace/1617_0.csv","4"],
-        # ["1","/home/pigeon/code/trace/1619_0.csv","4"],
-        # ["1","/home/pigeon/code/trace/1620_0.csv","4"],
-        # ["1","/home/pigeon/code/trace/1618_3.csv","4"],
+        ["1","/home/pigeon/code/trace/1614_0.csv","4"],
+        ["1","/home/pigeon/code/trace/1617_0.csv","4"],
+        ["1","/home/pigeon/code/trace/1619_0.csv","4"],
+        ["1","/home/pigeon/code/trace/1620_0.csv","4"],
+        ["1","/home/pigeon/code/trace/1618_3.csv","4"],
         # ["1","/home/pigeon/code/trace/49.csv","4"],
         # ["1","/home/pigeon/code/trace/50.csv","4"],
-        # ["1","/home/pigeon/code/trace/57.csv","4"],
+        ["1","/home/pigeon/code/trace/57.csv","4"],
+
+        # ["1","/home/pigeon/code/trace/1618_0.csv","4"],
+        # ["1","/home/pigeon/code/trace/src2_0.csv","4"],
+        ["1","/home/pigeon/code/trace/mds_0.csv","4"],
     ]
     result = subprocess.run(["make","clean"], shell=False, text=True, capture_output=True)
     print("程序输出:\n", result.stdout)

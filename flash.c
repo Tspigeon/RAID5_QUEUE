@@ -5506,8 +5506,61 @@ void record_lambda(struct ssd_info *ssd, int sub_ssd, struct sub_request *buffer
             abort();
     }
     if(ssd->circle_times == -1 || ssd->circle_times == -2){
+        double lambda1 = ((double) ssd->dram->SSD1_buffer->num_req /
+                                          (ssd->dram->SSD1_buffer->max_t - ssd->dram->SSD1_buffer->min_t)) /
+                                         (1e-6);
+        double lambda2 = (double) ssd->dram->SSD2_buffer->num_req /
+                                         (ssd->dram->SSD2_buffer->max_t - ssd->dram->SSD2_buffer->min_t) /
+                                         (1e-6);
+        double lambda3 = (double) ssd->dram->SSD3_buffer->num_req /
+                                         (ssd->dram->SSD3_buffer->max_t - ssd->dram->SSD3_buffer->min_t) /
+                                         (1e-6);
+        double lambda4 = (double) ssd->dram->SSD4_buffer->num_req /
+                                         (ssd->dram->SSD4_buffer->max_t - ssd->dram->SSD4_buffer->min_t) /
+                                         (1e-6);
+        //记录偏差
+        switch(ssd->adjust_SSD2){
+            case 0:
+                if(lambda1 - ssd->dram->SSD1_buffer->lambda > 0 && lambda1 - ssd->dram->SSD1_buffer->lambda < 1e-5)
+                    ssd->dram->dev1 = lambda1 - ssd->dram->SSD1_buffer->lambda;
+                break;
+            case 1:
+                if(lambda2 - ssd->dram->SSD2_buffer->lambda > 0 && lambda2 - ssd->dram->SSD2_buffer->lambda < 1e-5)
+                    ssd->dram->dev1 = lambda2 - ssd->dram->SSD2_buffer->lambda;
+                break;
+            case 2:
+                if(lambda3 - ssd->dram->SSD3_buffer->lambda > 0 && lambda3 - ssd->dram->SSD3_buffer->lambda < 1e-5)
+                    ssd->dram->dev1 = lambda3 - ssd->dram->SSD3_buffer->lambda;
+                break;
+            case 3:
+                if(lambda4 - ssd->dram->SSD4_buffer->lambda > 0 && lambda4 - ssd->dram->SSD4_buffer->lambda < 1e-5)
+                    ssd->dram->dev1 = lambda4 - ssd->dram->SSD4_buffer->lambda;
+                break;
+        }
+
+        switch(ssd->adjust_SSD3){
+            case 0:
+                if(lambda1 - ssd->dram->SSD1_buffer->lambda > 0 && lambda1 - ssd->dram->SSD1_buffer->lambda < 1e-5)
+                    ssd->dram->dev2 = lambda1 - ssd->dram->SSD1_buffer->lambda;
+                break;
+            case 1:
+                if(lambda2 - ssd->dram->SSD2_buffer->lambda > 0 && lambda2 - ssd->dram->SSD2_buffer->lambda < 1e-5)
+                    ssd->dram->dev2 = lambda2 - ssd->dram->SSD2_buffer->lambda;
+                break;
+            case 2:
+                if(lambda3 - ssd->dram->SSD3_buffer->lambda > 0 && lambda3 - ssd->dram->SSD3_buffer->lambda < 1e-5)
+                    ssd->dram->dev2 = lambda3 - ssd->dram->SSD3_buffer->lambda;
+                break;
+            case 3:
+                if(lambda4 - ssd->dram->SSD4_buffer->lambda > 0 && lambda4 - ssd->dram->SSD4_buffer->lambda < 1e-5)
+                    ssd->dram->dev2 = lambda4 - ssd->dram->SSD4_buffer->lambda;
+                break;
+        }
+
+
+        //保存新数据
         ssd->dram->SSD1_buffer->lambda = ((double) ssd->dram->SSD1_buffer->num_req /
-                                         (ssd->dram->SSD1_buffer->max_t - ssd->dram->SSD1_buffer->min_t)) /
+                                          (ssd->dram->SSD1_buffer->max_t - ssd->dram->SSD1_buffer->min_t)) /
                                          (1e-6);
         ssd->dram->SSD2_buffer->lambda = (double) ssd->dram->SSD2_buffer->num_req /
                                          (ssd->dram->SSD2_buffer->max_t - ssd->dram->SSD2_buffer->min_t) /
@@ -5519,10 +5572,6 @@ void record_lambda(struct ssd_info *ssd, int sub_ssd, struct sub_request *buffer
                                          (ssd->dram->SSD4_buffer->max_t - ssd->dram->SSD4_buffer->min_t) /
                                          (1e-6);
     }
-}
-
-void sort_kexi(struct ssd_info *ssd){
-
 }
 
 double cal_I(struct ssd_info *ssd, int sub_ssd){
@@ -5873,7 +5922,6 @@ void insert_buffer(struct ssd_info *ssd,int sub_ssd,unsigned int lpn,int state,s
         if(adjust_c(ssd, I_csv) == 0){
             ssd->adjust_info = 1;
             ssd->circle_times = -2;
-            sort_kexi(ssd);
             if(call_python_script("adjust_c.py", "./result/I.csv", "./result/I.json")){
                 int64_t ssd1_re = ssd->dram->SSD1_buffer->total_time_service_sub / ssd->dram->SSD1_buffer->total_sub_count;
                 int64_t ssd2_re = ssd->dram->SSD2_buffer->total_time_service_sub / ssd->dram->SSD2_buffer->total_sub_count;
@@ -7797,29 +7845,30 @@ struct ssd_info *process(struct ssd_info *ssd)
             //another ssd pop
             if(ssd->channel_head[i].subs_w_head == NULL && ssd->channel_head[i].subs_r_head == NULL && (i%4 == ssd->adjust_SSD2 || i % 4 == ssd->adjust_SSD3 || i % 4 == ssd->adjust_SSD1)){   //adjust to split th.
                 long free_size = 0;
+                double metric = 1e8;
                 i = i % 4;
                 switch (i) {
                     case 0:
                         free_size = (ssd->dram->SSD1_buffer->max_buffer_sector - ssd->dram->SSD1_buffer->buffer_sector_count) / 16;
-                        if(free_size <= 256){
+                        if(free_size <= ssd->dram->dev1 * metric || free_size <= ssd->dram->dev2 * metric){
                             active_pop(ssd,i,ssd->processing_req,0);
                         }
                         break;
                     case 1:
                         free_size = (ssd->dram->SSD2_buffer->max_buffer_sector - ssd->dram->SSD2_buffer->buffer_sector_count) / 16;
-                        if(free_size <= 256){
+                        if(free_size <= ssd->dram->dev1 * metric || free_size <= ssd->dram->dev2 * metric){
                             active_pop(ssd,i,ssd->processing_req,0);
                         }
                         break;
                     case 2:
                         free_size = (ssd->dram->SSD3_buffer->max_buffer_sector - ssd->dram->SSD3_buffer->buffer_sector_count) / 16;
-                        if(free_size <= 256){
+                        if(free_size <= ssd->dram->dev1 * metric || free_size <= ssd->dram->dev2 * metric){
                             active_pop(ssd,i,ssd->processing_req,0);
                         }
                         break;
                     case 3:
                         free_size = (ssd->dram->SSD4_buffer->max_buffer_sector - ssd->dram->SSD4_buffer->buffer_sector_count) / 16;
-                        if(free_size <= 256){
+                        if(free_size <= ssd->dram->dev1 * metric || free_size <= ssd->dram->dev2 * metric){
                             active_pop(ssd,i,ssd->processing_req,0);
                         }
                         break;
