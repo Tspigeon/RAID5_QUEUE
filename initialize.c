@@ -140,7 +140,9 @@ struct ssd_info *initiation(struct ssd_info *ssd)
 	ssd->raidOutfile = fopen("raidOutfile","w");
 	ssd->gcCreateRequest = fopen("gcCreateRequest","w");
 	ssd->gcIntervalFile = fopen("gcIntervalFile","w");
-    ssd->tail_time = fopen("./result/tail_time.csv","w");
+    char tailPath[512];
+    int lent = snprintf(tailPath, sizeof(tailPath), "./result/tail/%s.csv", tracename);
+    ssd->tailFile = fopen(tailPath,"w");
 
 	//初始化channel
 	ssd->channel_head=(struct channel_info*)malloc(ssd->parameter->channel_number * sizeof(struct channel_info));
@@ -226,7 +228,7 @@ struct ssd_info *initiation(struct ssd_info *ssd)
 
     //queue
     ssd->window_record = 0;
-    ssd->record_capacity = 128;
+    ssd->record_capacity = 32;
     ssd->window_fit = 0;    //judge 8MB use fit once
     ssd->free_size1 = 0;
     ssd->free_size2 = 0;
@@ -373,6 +375,10 @@ struct ssd_info *initiation(struct ssd_info *ssd)
 	printf("initiation is completed!\n");
     //打开缓存记录文件
     ssd->dram_file = fopen("./result/dram_ratio.csv", "w");
+//    tracename[29] = '\0';
+//    char filepath[512];
+//    int len1 = snprintf(filepath, sizeof(filepath), "./result/mo2/%s.csv", tracename);
+//    ssd->dram_file = fopen(filepath, "w");
 	return ssd;
 }
 

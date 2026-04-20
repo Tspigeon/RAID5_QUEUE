@@ -518,6 +518,7 @@ struct ssd_info *simulate(struct ssd_info *ssd)
 	}
 
 	fclose(ssd->tracefile);
+//    fclose(ssd->dram_file);
 	return ssd;
 }
 
@@ -2187,6 +2188,8 @@ void trace_output(struct ssd_info* ssd){
 				{
 					ssd->read_request_count++;
 					ssd->read_avg=ssd->read_avg+(end_time-req->time);
+                    //统计tail time
+                    fprintf(ssd->tailFile, "%ld,", end_time-req->time);
 					//=============================================
 					ssd->newest_read_request_count++;
 					ssd->newest_read_avg = ssd->newest_read_avg+(end_time-req->time);
@@ -2206,6 +2209,8 @@ void trace_output(struct ssd_info* ssd){
                     }
 					ssd->write_request_count++;
 					ssd->write_avg=ssd->write_avg+(end_time-req->time);
+                    //统计tail time
+                    fprintf(ssd->tailFile, "%ld,", end_time-req->time);
 //					fprintf(ssd->statisticfile,"req_response_time:%d\n",end_time-req->time);
 					//=============================================
 					ssd->newest_write_request_count++;
@@ -2505,6 +2510,12 @@ void statistic_output(struct ssd_info *ssd)
 	fprintf(ssd->statisticfile,"SSD2_ave_time:%f\n",(double)ssd->dram->SSD2_buffer->total_time_service_sub/ssd->dram->SSD2_buffer->total_sub_count);
 	fprintf(ssd->statisticfile,"SSD3_ave_time:%f\n",(double)ssd->dram->SSD3_buffer->total_time_service_sub/ssd->dram->SSD3_buffer->total_sub_count);
 	fprintf(ssd->statisticfile,"SSD4_ave_time:%f\n",(double)ssd->dram->SSD4_buffer->total_time_service_sub/ssd->dram->SSD4_buffer->total_sub_count);
+    for(int iter = 0; iter < 4; iter++){
+        fprintf(ssd->statisticfile, "%d normal_write is %ld\n", iter, ssd->normal_write[iter]);
+    }
+    for(int iter = 0; iter < 4; iter++){
+        fprintf(ssd->statisticfile, "%d copy_write is %ld\n", iter, ssd->copy_write[iter]);
+    }
 	fprintf(ssd->statisticfile,"FootPrint_count:%d\n",ssd->footPrint_count);
 	fprintf(ssd->statisticfile,"new_write_count:%d\n",ssd->new_page_count);
 	fprintf(ssd->statisticfile, "RRcount: %13d\n", RRcount);
@@ -2575,6 +2586,7 @@ void statistic_output(struct ssd_info *ssd)
 	fclose(ssd->raidOutfile);
 	fclose(ssd->gcIntervalFile);
 	fclose(ssd->gcCreateRequest);
+    fclose(ssd->tailFile);
 	get_data_distribute(ssd);
 	printf("\n");
 }

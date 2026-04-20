@@ -1694,6 +1694,8 @@ void add_last_sub_to_buffer(struct ssd_info *ssd,int ssd_buffer_num,struct sub_r
     struct sub_request *sub_req=NULL,*update=NULL,*pop_sub=NULL;
     unsigned int sub_req_state=0, sub_req_size=0,sub_req_lpn=0,sub_req_channel=0,sub_req_first=0;
 
+    //add copy_write
+    ssd->copy_write[ssd_buffer_num]++;
     switch(ssd_buffer_num){
         case 0:
             if(last_sub!=NULL) {
@@ -2807,7 +2809,7 @@ void update_backup_sub(struct ssd_info *ssd,struct sub_request *sub){
                         last_sub = last_sub->prototype_sub;
                         flag = 1;
                     }
-                    if(ssd->adjust_info == 1 && last_sub->location->channel%4 == ssd->adjust_SSD1) {
+                    if(ssd->adjust_info == 1 && last_sub->location->channel%4 == ssd->adjust_SSD1) {//&& last_sub->location->channel%4 == ssd->adjust_SSD1
                         if (start_patch_copy(ssd, last_sub, last_sub->location->channel, pre->req) == true) {
                             current_sub = pre->req->subs;
                             struct sub_request *backup_sub = last_sub->backup_sub;
@@ -3336,8 +3338,8 @@ struct ssd_info * insert_2_SSD1_buffer(struct ssd_info *ssd,unsigned int lpn,int
             ssd->dram->SSD1_buffer->window_write_miss++;
         }
         else{
-            if(free_sector < sector_count)
-                ssd->dram->SSD1_buffer->window_write_miss++;
+//            if(free_sector < sector_count)
+//                ssd->dram->SSD1_buffer->window_write_miss++;
         }
         if(free_sector>=sector_count)
         {
@@ -3698,8 +3700,8 @@ struct ssd_info * insert_2_SSD2_buffer(struct ssd_info *ssd,unsigned int lpn,int
             ssd->dram->SSD2_buffer->window_write_miss++;
         }
         else{
-            if(free_sector < sector_count)
-                ssd->dram->SSD2_buffer->window_write_miss++;
+//            if(free_sector < sector_count)
+//                ssd->dram->SSD2_buffer->window_write_miss++;
         }
         if(free_sector>=sector_count)
         {
@@ -4056,8 +4058,8 @@ struct ssd_info * insert_2_SSD3_buffer(struct ssd_info *ssd,unsigned int lpn,int
             ssd->dram->SSD3_buffer->write_miss_hit++;
         }
         else{
-            if(free_sector < sector_count)
-                ssd->dram->SSD3_buffer->window_write_miss++;
+//            if(free_sector < sector_count)
+//                ssd->dram->SSD3_buffer->window_write_miss++;
         }
         if(free_sector>=sector_count)
         {
@@ -4416,8 +4418,8 @@ struct ssd_info * insert_2_SSD4_buffer(struct ssd_info *ssd,unsigned int lpn,int
             ssd->dram->SSD4_buffer->window_write_miss++;
         }
         else{
-            if(free_sector < sector_count)
-                ssd->dram->SSD4_buffer->window_write_miss++;
+//            if(free_sector < sector_count)
+//                ssd->dram->SSD4_buffer->window_write_miss++;
         }
         if(free_sector>=sector_count)
         {
@@ -5068,6 +5070,8 @@ bool start_patch_copy(struct ssd_info *ssd,struct sub_request *sub,int current_c
     }
     if(flag == 1){
         start_backup(ssd,ssd->adjust_SSD2,ssd->adjust_SSD3, sub);
+        ssd->copy_write[ssd->adjust_SSD2]++;
+        ssd->copy_write[ssd->adjust_SSD3]++;
         ssd->dram->adjust_size++;
         return true;
     }else {
@@ -5403,15 +5407,15 @@ void record_cr(struct ssd_info *ssd, int record_size){
             if(ssd->window_record == 0 && ssd->circle_times == 0){
                 //clear the features for new window collect
                 for (int iter = 0; iter < 16; iter++) {
-                    ssd->dram_file = fopen("./result/dram_ratio.csv", "w");
+//                    ssd->dram_file = fopen("./result/dram_ratio.csv", "w");
                     ssd->dram->SSD1_buffer->dram_hit[iter] = 0;
-                    ssd->dram->SSD1_buffer->window_write_miss = 0;
+//                    ssd->dram->SSD1_buffer->window_write_miss = 0;
                     ssd->dram->SSD2_buffer->dram_hit[iter] = 0;
-                    ssd->dram->SSD2_buffer->window_write_miss = 0;
+//                    ssd->dram->SSD2_buffer->window_write_miss = 0;
                     ssd->dram->SSD3_buffer->dram_hit[iter] = 0;
-                    ssd->dram->SSD3_buffer->window_write_miss = 0;
+//                    ssd->dram->SSD3_buffer->window_write_miss = 0;
                     ssd->dram->SSD4_buffer->dram_hit[iter] = 0;
-                    ssd->dram->SSD4_buffer->window_write_miss = 0;
+//                    ssd->dram->SSD4_buffer->window_write_miss = 0;
                 }
             }
             ssd->window_record++;
@@ -5441,6 +5445,8 @@ void record_cr(struct ssd_info *ssd, int record_size){
             fclose(ssd->dram_file);
             //circle time -1 stop
             ssd->circle_times = -1;
+            //mo3
+//            ssd->circle_times = 0;
         }
     }else{
         printf("not until to calulate");
@@ -5505,7 +5511,7 @@ void record_lambda(struct ssd_info *ssd, int sub_ssd, struct sub_request *buffer
             printf("ssd error");
             abort();
     }
-    if(ssd->circle_times == -1 || ssd->circle_times == -2){
+    if(ssd->circle_times == -1 || (ssd->circle_times == -2 && ssd->window_fit == 32*1024)){
         double lambda1 = ((double) ssd->dram->SSD1_buffer->num_req /
                                           (ssd->dram->SSD1_buffer->max_t - ssd->dram->SSD1_buffer->min_t)) /
                                          (1e-6);
@@ -6010,6 +6016,7 @@ void insert_buffer(struct ssd_info *ssd,int sub_ssd,unsigned int lpn,int state,s
 
 
     sub_ssd = sub_ssd % 4;
+    ssd->normal_write[sub_ssd]++;
     switch (sub_ssd) {
         case 0:
             ssd = insert_2_SSD1_buffer(ssd, lpn, state, NULL, req, buffer_sub, first_write, last_sub_pop);

@@ -402,6 +402,8 @@ struct ssd_info{
 	char outputfilename[30];
 	char statisticfilename[60];
 	char statisticfilename2[30];
+    long copy_write[4];
+    long normal_write[4];
 
 	FILE * raidOutfile;
 	FILE * gcCreateRequest;
@@ -412,7 +414,7 @@ struct ssd_info{
     //记录缓存变化和服务质量关系
     FILE * dram_file;
     //record tail time
-    FILE * tail_time;
+    FILE * tailFile;
 
     struct parameter_value *parameter;   //SSD锟斤拷锟斤拷锟斤拷锟斤拷
 	struct dram_info *dram;
